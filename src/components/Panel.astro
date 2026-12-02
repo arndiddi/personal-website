@@ -1,0 +1,24 @@
+---
+/**
+ * A panel: the server rendered content for one route, shown beside the
+ * block (or as a bottom sheet on phones, or full width in Skip the tour).
+ */
+import PanelFooter from './PanelFooter.astro';
+
+interface Props {
+  /** The place's name, shown as a small label above the title. */
+  place?: string;
+  /** Wide reading panel (blog posts). */
+  wide?: boolean;
+}
+const { place, wide = false } = Astro.props;
+---
+
+<article class:list={['panel', wide && 'panel--wide']}>
+  <div class="panel-scroll" data-panel-scroll>
+    <a href="/" class="panel-close" aria-label="Close and return to the block" data-panel-close>×</a>
+    {place && <span class="label panel-place">{place}</span>}
+    <slot />
+    <PanelFooter />
+  </div>
+</article>

@@ -1,7 +1,7 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionHeader from '../components/SectionHeader.astro';
-import { site } from '../data/site';
+import World from '../layouts/World.astro';
+import Panel from '../components/Panel.astro';
+import { meta, site } from '../data/site';
 
 /*
   This form is handled by Netlify Forms (no server code needed):
@@ -10,127 +10,120 @@ import { site } from '../data/site';
     inject a Google reCAPTCHA checkbox on the live site. Submissions that
     don't pass the CAPTCHA are rejected.
   - `netlify-honeypot` adds a hidden trap field that bots fill in.
+  - `data-astro-reload` makes the browser submit it normally (not through
+    the page router), exactly as before.
   Submissions show up in Netlify → your site → Forms, and you can turn on
   email notifications there.
 */
 const isDev = import.meta.env.DEV;
 ---
 
-<BaseLayout
-  title="Contact"
-  description="Get in touch with Arnav Diddi about Summer 2027 product management internships, projects, or anything else."
->
-  <section class="section !pt-[72px] max-md:!pt-12">
-    <div class="container-ledger grid-contact">
+<World title="Contact" description={meta.contact} place="postoffice">
+  <Panel place="Post Office">
+    <h1 class="panel-title">Get in touch</h1>
+    <p class="panel-lede">
+      Whether you're hiring for a <strong>Summer 2027 PM internship</strong>, want to chat about a product, or just
+      want to swap ideas, I'd love to hear from you. I usually reply within a day or two.
+    </p>
+
+    <dl class="facts mt-6">
       <div>
-        <SectionHeader as="h1" eyebrow="Contact" title="Let's talk" class="!mb-8" />
-        <div class="max-w-[52ch] space-y-4 text-[16.5px]">
-          <p>
-            Whether you're hiring for a <strong>Summer 2027 PM internship</strong>, want to chat about a product, or
-            have an anime or ski-trip recommendation, I'd love to hear from you.
-          </p>
-          <p class="text-muted">I usually reply within a day or two.</p>
+        <dt>Email</dt>
+        <dd><a class="link" href={`mailto:${site.email}`}>{site.email}</a></dd>
+      </div>
+      <div>
+        <dt>LinkedIn</dt>
+        <dd><a class="link" href={site.linkedin} target="_blank" rel="noopener">linkedin.com/in/arnavdiddi</a></dd>
+      </div>
+      <div>
+        <dt>GitHub</dt>
+        <dd><a class="link" href={site.github} target="_blank" rel="noopener">github.com/arndiddi</a></dd>
+      </div>
+      <div>
+        <dt>Based in</dt>
+        <dd>{site.location}</dd>
+      </div>
+    </dl>
+
+    <form
+      name="contact"
+      method="POST"
+      action="/contact/thanks"
+      data-netlify="true"
+      data-netlify-recaptcha="true"
+      netlify-honeypot="bot-field"
+      data-astro-reload
+      class="mt-8 flex flex-col gap-4"
+    >
+      <input type="hidden" name="form-name" value="contact" />
+      <!-- Email subject line. Netlify uses this field (it overrides the subject set in the
+           Netlify UI). The script below fills in the sender's name, role and company. -->
+      <input type="hidden" name="subject" value="New message from your website" />
+      <p class="hidden">
+        <label>Don't fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+      </p>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-label" for="name">Name</label>
+          <input class="input" id="name" name="name" type="text" autocomplete="name" required maxlength="120" />
         </div>
-
-        <dl class="fields mt-8">
-          <div>
-            <dt>Email</dt>
-            <dd><a class="link" href={`mailto:${site.email}`}>{site.email}</a></dd>
-          </div>
-          <div>
-            <dt>LinkedIn</dt>
-            <dd><a class="link" href={site.linkedin} target="_blank" rel="noopener">linkedin.com/in/arnavdiddi</a></dd>
-          </div>
-          <div>
-            <dt>GitHub</dt>
-            <dd><a class="link" href={site.github} target="_blank" rel="noopener">github.com/arndiddi</a></dd>
-          </div>
-          <div>
-            <dt>Based in</dt>
-            <dd>{site.location}</dd>
-          </div>
-        </dl>
+        <div>
+          <label class="field-label" for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="200" />
+        </div>
       </div>
 
-      <div class="card !p-8 max-sm:!p-5">
-        <form
-          name="contact"
-          method="POST"
-          action="/contact/thanks"
-          data-netlify="true"
-          data-netlify-recaptcha="true"
-          netlify-honeypot="bot-field"
-          class="flex flex-col gap-5"
-        >
-          <input type="hidden" name="form-name" value="contact" />
-          <!-- Email subject line. Netlify uses this field (it overrides the subject set in the
-               Netlify UI). The script below fills in the sender's name, role and company. -->
-          <input type="hidden" name="subject" value="New message from your website" />
-          <p class="hidden">
-            <label>Don't fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
-          </p>
-
-          <div class="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label class="label" for="name">Name</label>
-              <input class="input" id="name" name="name" type="text" autocomplete="name" required maxlength="120" />
-            </div>
-            <div>
-              <label class="label" for="email">Email</label>
-              <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="200" />
-            </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-label" for="role">Role</label>
+          <select class="input" id="role" name="role">
+            <option>Recruiter</option>
+            <option>Hiring manager / PM</option>
+            <option>Fellow student</option>
+            <option>Just saying hi</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <!-- "Optional" sits outside the <label> so the email just says "Company" -->
+          <div class="flex items-baseline justify-between">
+            <label class="field-label" for="company">Company</label>
+            <span class="label">Optional</span>
           </div>
-
-          <div class="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label class="label" for="role">Role</label>
-              <select class="input" id="role" name="role">
-                <option>Recruiter</option>
-                <option>Hiring manager / PM</option>
-                <option>Fellow student</option>
-                <option>Just saying hi</option>
-                <option>Other</option>
-              </select>
-            </div>
-            <div>
-              <!-- "(optional)" sits outside the <label> so the email just says "Company" -->
-              <div class="flex items-baseline justify-between">
-                <label class="label" for="company">Company</label>
-                <span class="label !text-dim font-normal">Optional</span>
-              </div>
-              <input class="input" id="company" name="company" type="text" autocomplete="organization" maxlength="120" />
-            </div>
-          </div>
-
-          <div>
-            <label class="label" for="message">Message</label>
-            <textarea class="input min-h-[150px] resize-y" id="message" name="message" required maxlength="5000"></textarea>
-          </div>
-
-          <!-- Netlify replaces this with the reCAPTCHA checkbox on the live site -->
-          <div data-netlify-recaptcha="true"></div>
-          {
-            isDev && (
-              <div class="micro rounded-xl border border-dashed border-line px-4 py-5 text-center text-dim">
-                reCAPTCHA checkbox appears here on the live Netlify site
-              </div>
-            )
-          }
-
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <p class="text-small text-dim">Protected by reCAPTCHA to keep out spam.</p>
-            <button type="submit" class="btn btn-primary">Send message →</button>
-          </div>
-        </form>
+          <input class="input" id="company" name="company" type="text" autocomplete="organization" maxlength="120" />
+        </div>
       </div>
-    </div>
-  </section>
-</BaseLayout>
+
+      <div>
+        <label class="field-label" for="message">Message</label>
+        <textarea class="input min-h-[140px] resize-y" id="message" name="message" required maxlength="5000"></textarea>
+      </div>
+
+      <!-- Netlify replaces this with the reCAPTCHA checkbox on the live site -->
+      <div data-netlify-recaptcha="true"></div>
+      {
+        isDev && (
+          <div class="label rounded-lg border border-dashed border-ink-700 px-4 py-5 text-center">
+            reCAPTCHA checkbox appears here on the live Netlify site
+          </div>
+        )
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="m-0 text-[14px] text-ink-700">Protected by reCAPTCHA to keep out spam.</p>
+        <button type="submit" class="btn btn-primary">Send message</button>
+      </div>
+    </form>
+  </Panel>
+</World>
 
 <script>
-  // Put the sender in the email subject: "New message from Jane Doe · Recruiter at Acme"
-  const form = document.querySelector<HTMLFormElement>('form[name="contact"]');
-  form?.addEventListener('submit', () => {
+  // Put the sender in the email subject: "New message from Jane Doe · Recruiter at Acme".
+  // Listens on the document so it keeps working after the router swaps pages.
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.getAttribute('name') !== 'contact') return;
     const value = (name: string) =>
       (form.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`)?.value ?? '').trim();
     const subject = form.querySelector<HTMLInputElement>('input[name="subject"]');

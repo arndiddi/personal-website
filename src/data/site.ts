@@ -1,8 +1,6 @@
 /**
- * ─────────────────────────────────────────────────────────────
- *  SITE-WIDE INFO — edit this file to change your name, links,
- *  headline, status chip, and the "Currently" panel.
- * ─────────────────────────────────────────────────────────────
+ * SITE WIDE INFO: name, links, status line, welcome card, footer line and
+ * meta descriptions. Visible text uses no hyphens or dashes.
  */
 
 export const site = {
@@ -10,47 +8,47 @@ export const site = {
   /** Used in browser tabs, search results and link previews. */
   title: 'Arnav Diddi · Aspiring Product Manager',
   description:
-    'Arnav Diddi is a Technical Product Management M.S. student at Northeastern recruiting for Summer 2027 Product Manager internships. Projects, product teardowns, resume, and writing.',
+    'Arnav Diddi is a Technical Product Management M.S. student at Northeastern recruiting for Summer 2027 PM internships. Explore his projects, resume, and writing.',
 
   email: 'arndiddi@gmail.com',
-  location: 'Boston, Massachusetts',
+  location: 'Boston, MA',
+  hometown: 'Belle Mead, NJ',
   linkedin: 'https://www.linkedin.com/in/arnavdiddi',
   github: 'https://github.com/arndiddi',
-  /** File in /public — replace it to update the downloadable resume. */
+  /** File in /public. Replace it (same name) to update the downloadable resume. */
   resumePdf: '/Arnav_Diddi_Resume.pdf',
 
-  /** The status line with the green dot (home page + resume). */
+  /** The status line under the welcome card and on the resume. */
   status: 'Seeking Summer 2027 PM internships',
 };
 
-/** Top navigation. `href` must match a page in src/pages. */
+/** Top bar links, in order. */
 export const nav = [
-  { label: 'About', href: '/about' },
-  { label: 'Portfolio', href: '/portfolio' },
   { label: 'Resume', href: '/resume' },
-  { label: 'Blog', href: '/blog' },
+  { label: 'Experience', href: '/resume#experience' },
+  { label: 'Projects', href: '/portfolio' },
+  { label: 'Contact', href: '/contact' },
 ];
 
-/** Home page hero copy. */
-export const hero = {
-  /** Big serif headline. `accent` is the grey italic ending. */
-  headline: 'Turning ideas into products',
-  accent: 'people use.',
-  intro:
-    "I'm a Technical Product Management M.S. student at Northeastern. At Johnson & Johnson I rolled out a generative AI tool to the teams who'd actually use it, and I've been building my own products ever since.",
-  /** Small fact strip under the headline. */
-  facts: [
-    { label: 'Now', value: 'M.S. Technical PM, Northeastern' },
-    { label: 'Before', value: 'PMO Analyst, Johnson & Johnson' },
-    { label: 'Undergrad', value: 'CS + BAIT, Rutgers · Magna Cum Laude' },
-  ],
+/** The small card on `/` (first visit). */
+export const welcome = {
+  title: "Hi, I'm Arnav.",
+  body: "I'm a Technical Product Management M.S. student at Northeastern who loves learning how products work and why people use them. That curiosity drives me to build my own, and I focus on making applications that genuinely help people.",
 };
 
-/** The "Currently" panel on the home page. */
-export const currently = [
-  { key: 'Studying', value: 'M.S. Technical Product Management, Northeastern (Fall 2026 – Spring 2028)' },
-  { key: 'Recruiting for', value: 'Summer 2027 Product Manager / APM internships' },
-  { key: 'Building', value: 'An OCD treatment app that turns symptom data into a personalized starting point for care' },
-  { key: 'Watching', value: 'Anime. Six series in so far, and taking recommendations' },
-  { key: 'Based in', value: 'Boston, MA · from Belle Mead, NJ' },
-];
+/** One line footer at the bottom of panels and in Skip the tour mode. */
+export const footerLine =
+  "Aspiring product manager recruiting for Summer 2027 PM internships. Always happy to talk product, AI, or whatever you're building.";
+
+/** Meta descriptions per route. */
+export const meta = {
+  about:
+    'About Arnav Diddi: Technical Product Management M.S. student at Northeastern, Rutgers Computer Science and BAIT graduate, and aspiring product manager.',
+  portfolio:
+    'Product case studies by Arnav Diddi: BiteBrief, SatisTractory, Unrequited, Pending, and two Claude skills, plus product teardowns.',
+  resume:
+    'Resume of Arnav Diddi: education at Northeastern and Rutgers, work at Johnson & Johnson, projects, leadership, and skills.',
+  blog: 'Writing by Arnav Diddi on product management, AI, and the products he builds.',
+  contact:
+    'Get in touch with Arnav Diddi about Summer 2027 product management internships, a product, or ideas worth swapping.',
+};

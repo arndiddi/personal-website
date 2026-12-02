@@ -1,0 +1,127 @@
+---
+/**
+ * The one layout every route uses: top bar, the pixel block (persisted across
+ * navigations so it never reloads), and the route's server rendered panel.
+ */
+import '@fontsource-variable/geist/wght.css';
+import '../styles/global.css';
+import '../styles/world.css';
+import { ClientRouter } from 'astro:transitions';
+import { getImage } from 'astro:assets';
+import TopBar from '../components/TopBar.astro';
+import Block from '../components/world/Block.astro';
+import { site } from '../data/site';
+import { cleanPath } from '../lib/path';
+import headshot from '../assets/headshot.jpg';
+
+interface Props {
+  /** Page title; " · Arnav Diddi" is added automatically. */
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  /** The place on the block this route belongs to (an id in src/data/world.ts). */
+  place?: string;
+  /** Mailbox flag up (after sending the contact form). */
+  mail?: 'sent';
+}
+
+const { title, description = site.description, type = 'website', publishedTime, place, mail } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.title;
+const canonical = new URL(cleanPath(Astro.url), Astro.site);
+const ogImage = await getImage({ src: headshot, width: 720, height: 720, fit: 'cover', format: 'jpg' });
+const ogImageUrl = new URL(ogImage.src, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-tour="on" data-place={place} data-mail={mail}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#1E1A24" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+
+    <ClientRouter />
+    <script is:inline>
+      // Skip the tour + welcome card state, applied before first paint and
+      // carried onto every page the router swaps in.
+      (function () {
+        var get = function (k) {
+          try { return localStorage.getItem(k); } catch (e) { return null; }
+        };
+        var q = new URLSearchParams(location.search).get('tour');
+        if (q === 'off' || q === 'on') {
+          window.__tour = q;
+          try { localStorage.setItem('block:tour', q); } catch (e) {}
+        }
+        window.__applyBlockState = function (doc) {
+          var root = doc.documentElement;
+          root.dataset.tour = window.__tour || get('block:tour') || 'on';
+          if (window.__welcome === 'off' || get('block:welcome') === 'off') root.dataset.welcome = 'off';
+        };
+        window.__applyBlockState(document);
+        if (!window.__blockInit) {
+          window.__blockInit = true;
+          document.addEventListener('astro:before-swap', function (e) { window.__applyBlockState(e.newDocument); });
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#content" class="skip-link">Skip to content</a>
+    <TopBar />
+    <nav id="world" class="world" aria-label="The block" transition:persist="world">
+      <div class="pan-hint" aria-hidden="true"><span>Swipe to look around ↔</span></div>
+      <Block />
+      <script is:inline>
+        // Scale the 480 by 270 block by the largest whole number that fits.
+        // Phones scale to the screen width, and pan sideways if that gets too small to tap.
+        (function () {
+          var world = document.getElementById('world');
+          function fit() {
+            var vw = document.documentElement.clientWidth;
+            var bar = document.querySelector('.topbar');
+            var vh = window.innerHeight - (bar ? bar.offsetHeight : 48);
+            var s = Math.max(1, Math.floor(Math.min(vw / 480, vh / 270)));
+            var pan = false;
+            if (vw < 820) {
+              s = vw / 480;
+              if (s < 0.9) { s = 1; pan = true; }
+            }
+            world.style.setProperty('--s', String(s));
+            world.dataset.pan = pan ? '1' : '0';
+            if (pan && !world.dataset.centered) {
+              world.dataset.centered = '1';
+              world.scrollLeft = (480 - vw) / 2;
+            }
+          }
+          fit();
+          window.addEventListener('resize', fit);
+          setTimeout(function () {
+            world.addEventListener('scroll', function () { world.dataset.panned = '1'; }, { passive: true, once: true });
+          }, 400);
+          window.__fitWorld = fit;
+        })();
+      </script>
+    </nav>
+    <main id="content" class="content" tabindex="-1">
+      <slot />
+    </main>
+    <script>
+      import '../scripts/world';
+    </script>
+  </body>
+</html>

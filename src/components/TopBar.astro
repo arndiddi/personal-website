@@ -1,0 +1,33 @@
+---
+import { nav, site } from '../data/site';
+import { cleanPath } from '../lib/path';
+const path = cleanPath(Astro.url);
+---
+
+<header class="topbar">
+  <a href="/" class="topbar-name" aria-label={`${site.name}, back to the block`}>{site.name}</a>
+  <nav class="topbar-nav" aria-label="Main">
+    <ul>
+      {
+        nav.map((item, i) => (
+          <>
+            {i > 0 && (
+              <li class="topbar-dot" aria-hidden="true">
+                ·
+              </li>
+            )}
+            <li>
+              <a href={item.href} aria-current={item.href === path ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          </>
+        ))
+      }
+    </ul>
+  </nav>
+  <button type="button" class="tour-toggle" role="switch" aria-checked="false" data-tour-toggle>
+    <span class="tour-track" aria-hidden="true"><span class="tour-thumb"></span></span>
+    Skip the tour
+  </button>
+</header>

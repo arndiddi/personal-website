@@ -1,46 +1,49 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionHeader from '../../components/SectionHeader.astro';
-import PostRow from '../../components/PostRow.astro';
-import { getPosts } from '../../lib/content';
+import World from '../../layouts/World.astro';
+import Panel from '../../components/Panel.astro';
+import { meta } from '../../data/site';
+import { getPosts, formatDate } from '../../lib/content';
 
 const posts = await getPosts();
 ---
 
-<BaseLayout
-  title="Blog"
-  description="Writing by Arnav Diddi on product management, AI, building side projects, and recruiting for PM roles."
->
-  <section class="section !pt-[72px] max-md:!pt-12">
-    <div class="container-ledger">
-      <SectionHeader as="h1" eyebrow="Blog" title="Notes & writing">
-        Thinking out loud about product, AI, the things I'm building, and what I'm learning along the way.
-      </SectionHeader>
+<World title="Blog" description={meta.blog} place="newsstand">
+  <Panel place="The Newsstand">
+    <h1 class="panel-title">Blog</h1>
+    <p class="panel-lede">Thinking out loud about product, AI, and the things I'm building.</p>
 
+    <section class="panel-section" aria-label="Posts">
       {
         posts.length > 0 ? (
-          <div>
+          <ul class="m-0 grid list-none gap-0 p-0">
             {posts.map((post) => (
-              <PostRow post={post} />
+              <li class="border-t border-stone-300 py-4 first:border-t-0 first:pt-0">
+                <span class="label">
+                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                  {post.data.draft && ' · Draft'}
+                </span>
+                <a href={`/blog/${post.id}`} class="link mt-1 block text-[18px] font-semibold">
+                  {post.data.title}
+                </a>
+                <p class="m-0 mt-1 text-[15px] text-ink-700">{post.data.description}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
-          <div class="card flex flex-col items-start gap-3 border-dashed !p-8">
-            <span class="status-chip status-chip--gold">Coming soon</span>
-            <p class="max-w-[56ch] text-muted">
+          <div class="rounded-[10px] border border-dashed border-ink-700 p-4">
+            <span class="door-sign" data-status="In discovery">
+              First edition coming soon
+            </span>
+            <p class="m-0 mt-3">
               The first posts are on the way. In the meantime, take a look at my{' '}
               <a class="link" href="/portfolio">
                 projects
-              </a>{' '}
-              or subscribe via{' '}
-              <a class="link" href="/rss.xml">
-                RSS
               </a>
               .
             </p>
           </div>
         )
       }
-    </div>
-  </section>
-</BaseLayout>
+    </section>
+  </Panel>
+</World>

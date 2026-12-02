@@ -34,7 +34,7 @@ const projects = defineCollection({
     title: z.string(),
     /** One sentence: what it is and who it's for. */
     summary: z.string(),
-    status: z.enum(['In progress', 'Shipped', 'Prototype']),
+    status: z.enum(['Shipped', 'In progress', 'In discovery', 'Prototype']),
     dates: z.string(),
     /** My role, e.g. "Solo builder: product, design, engineering" */
     role: z.string(),

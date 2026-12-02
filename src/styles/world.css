@@ -1,0 +1,600 @@
+/*
+  The World layout: top bar, pixel block, panels, welcome card,
+  and Skip the tour (html[data-tour='off']).
+*/
+
+/* ───────── Top bar ───────── */
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 16px;
+  background: var(--color-ink-900);
+  color: var(--color-paper-50);
+  border-bottom: 1px solid var(--color-ink-700);
+}
+.topbar a {
+  color: inherit;
+  text-decoration: none;
+}
+.topbar :focus-visible {
+  outline-color: var(--color-amber-500);
+}
+.topbar-name {
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.topbar-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.topbar-nav a {
+  display: block;
+  font-size: 14px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--color-paper-200);
+}
+.topbar-nav a:hover {
+  background: var(--color-ink-700);
+  color: var(--color-paper-50);
+}
+.topbar-nav a[aria-current='page'] {
+  color: var(--color-paper-50);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.topbar-dot {
+  color: var(--color-stone-500);
+  font-size: 12px;
+}
+.tour-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-paper-200);
+  font: 500 14px/1 var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tour-toggle:hover {
+  color: var(--color-paper-50);
+}
+.tour-track {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border: 1px solid var(--color-paper-200);
+  border-radius: 999px;
+  flex: none;
+}
+.tour-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-paper-200);
+  transition: transform 0.15s ease;
+}
+.tour-toggle[aria-checked='true'] .tour-track {
+  background: var(--color-amber-500);
+  border-color: var(--color-amber-500);
+}
+.tour-toggle[aria-checked='true'] .tour-thumb {
+  transform: translateX(14px);
+  background: var(--color-ink-900);
+}
+
+@media (max-width: 819px) {
+  .topbar {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 2px;
+    padding: 4px 12px;
+  }
+  .topbar-nav {
+    order: 3;
+    width: 100%;
+  }
+  .topbar-nav ul {
+    justify-content: space-between;
+  }
+  .topbar-nav a {
+    padding: 6px 4px;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--color-paper-50);
+  border: 1px solid var(--color-ink-900);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+/* ───────── The pixel block ───────── */
+.world {
+  position: fixed;
+  top: var(--bar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--color-night-900);
+}
+.stage {
+  position: relative;
+  flex: none;
+  width: calc(480px * var(--s, 1));
+  height: calc(270px * var(--s, 1));
+}
+.scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 480px;
+  height: 270px;
+  transform-origin: 0 0;
+  transform: scale(var(--s, 1));
+  --inv: calc(1 / var(--s, 1));
+}
+.scene .place,
+.scene .prop,
+.scene .art,
+.scene .px {
+  position: absolute;
+  display: block;
+}
+.scene .art {
+  inset: 0;
+}
+.scene .prop {
+  pointer-events: none;
+}
+.scene .sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* Signs: pixel font, drawn at half size so it stays crisp when scaled. */
+.scene .sign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--color-ink-900);
+}
+.scene .sign > span {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  transform: scale(0.5);
+}
+.scene .sign-sm > span {
+  transform: scale(0.4);
+}
+
+/* Places: real links. Hover and focus share the same outline and name tag. */
+.scene .place {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  cursor: pointer;
+}
+.scene .place::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 1px solid var(--color-amber-500);
+  opacity: 0;
+  pointer-events: none;
+}
+.scene .place:hover,
+.scene .place:focus-visible {
+  z-index: 30 !important;
+}
+.scene .place:hover::after,
+.scene .place:focus-visible::after,
+.scene .place[aria-current]::after {
+  opacity: 1;
+}
+
+.scene .tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  z-index: 2;
+  display: none;
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 9px 7px;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) scale(var(--inv));
+  background: var(--color-paper-50);
+  color: var(--color-ink-900);
+  border: 1px solid var(--color-ink-900);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  text-align: center;
+  pointer-events: none;
+}
+.scene .place[data-tag='below'] .tag {
+  bottom: auto;
+  top: 4px;
+  transform-origin: 50% 0;
+}
+.scene .place:hover .tag,
+.scene .place:focus-visible .tag,
+.scene .place[aria-current] .tag {
+  display: block;
+}
+.tag-name {
+  display: block;
+  font-size: 11px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tag-caption {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--color-ink-700);
+}
+
+/* Little bits of life */
+.scene .fx-lift {
+  transition: transform 0.15s ease;
+}
+.scene .place:hover .fx-lift,
+.scene .place:focus-visible .fx-lift {
+  transform: translateY(-2px);
+}
+.scene .fx-flag {
+  transform-origin: 0 50%;
+  transition: transform 0.35s ease 0.2s;
+}
+html[data-mail='sent'] .scene .fx-flag {
+  transform: rotate(-90deg);
+}
+
+/* Mobile: the block fits the screen width; if that's too small to tap, it pans. */
+.pan-hint {
+  display: none;
+}
+@media (max-width: 819px) {
+  .world {
+    position: relative;
+    top: 0;
+    margin-top: var(--bar-h);
+    height: calc(270px * var(--s, 1));
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .world::-webkit-scrollbar {
+    display: none;
+  }
+  .stage {
+    margin: 0 auto;
+  }
+  .world[data-pan='1'] .pan-hint {
+    display: block;
+    position: sticky;
+    left: 0;
+    height: 0;
+    z-index: 40;
+  }
+  .world[data-panned='1'] .pan-hint {
+    display: none;
+  }
+  .pan-hint span {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--color-paper-50);
+    border: 1px solid var(--color-ink-900);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+
+/* ───────── Panels ───────── */
+.panel {
+  position: fixed;
+  z-index: 40;
+  top: calc(var(--bar-h) + 16px);
+  right: 16px;
+  bottom: 16px;
+  width: min(560px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper-50);
+  border: 1px solid var(--color-ink-900);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.panel--wide {
+  width: min(780px, 62vw);
+}
+.panel-scroll {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px 32px 24px;
+}
+.panel-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-ink-900);
+  border-radius: 8px;
+  background: var(--color-paper-50);
+  color: var(--color-ink-900);
+  font-size: 20px;
+  line-height: 1;
+  text-decoration: none;
+}
+.panel-close:hover {
+  background: var(--color-paper-200);
+}
+.panel-place {
+  display: block;
+  margin-bottom: 8px;
+  padding-right: 40px;
+}
+.panel-title {
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.15;
+  padding-right: 40px;
+}
+.panel-lede {
+  margin-top: 10px;
+  font-size: 16.5px;
+  color: var(--color-ink-700);
+}
+.panel-section {
+  margin-top: 32px;
+  scroll-margin-top: 16px;
+}
+.panel-h2 {
+  font-size: 18px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.panel-footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-stone-300);
+  font-size: 14px;
+  color: var(--color-ink-700);
+}
+.panel-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 819px) {
+  .panel,
+  .panel--wide {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    /* Starts just under the block (270px tall, or 56.25vw when it fits the width). */
+    height: calc(100dvh - var(--bar-h) - max(270px, 56.25vw) + 12px);
+    min-height: 50dvh;
+    border-bottom: 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  }
+  .panel::before {
+    content: '';
+    flex: none;
+    width: 40px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 2px;
+    background: var(--color-stone-300);
+  }
+  .panel-scroll {
+    padding: 18px 18px 24px;
+  }
+  .panel-close {
+    top: 8px;
+    right: 10px;
+  }
+  .panel-title {
+    font-size: 24px;
+  }
+}
+
+/* ───────── Welcome card (/) ───────── */
+.welcome {
+  position: fixed;
+  z-index: 40;
+  left: 16px;
+  bottom: 16px;
+  width: min(400px, calc(100vw - 32px));
+}
+.welcome h1 {
+  font-size: 22px;
+  font-weight: 650;
+  padding-right: 36px;
+}
+.welcome p {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.welcome .panel-close {
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--color-amber-500);
+}
+@media (max-width: 819px) {
+  .welcome {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    margin: 12px;
+  }
+}
+
+/* Phones: a plain list of the places under the block, easy to tap. */
+.legend {
+  display: none;
+}
+@media (max-width: 819px) {
+  .legend {
+    display: block;
+    margin: 12px;
+    padding: 0;
+    list-style: none;
+    color: var(--color-paper-200);
+  }
+  .legend li + li {
+    border-top: 1px solid var(--color-night-600);
+  }
+  .legend a {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 4px;
+    text-decoration: none;
+  }
+  .legend a span:first-child {
+    font-weight: 600;
+    color: var(--color-paper-50);
+  }
+  .legend a span:last-child {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    padding-top: 4px;
+  }
+}
+html[data-tour='off'] .legend {
+  display: none;
+}
+html[data-welcome='off'] .welcome {
+  display: none;
+}
+
+/* Plain home content: only in Skip the tour mode */
+.plain-home {
+  display: none;
+}
+
+/* ───────── Skip the tour: clean, text first, same routes ───────── */
+html[data-tour='off'],
+html[data-tour='off'] body {
+  background: var(--color-paper-50);
+}
+html[data-tour='off'] .world,
+html[data-tour='off'] .welcome {
+  display: none;
+}
+html[data-tour='off'] .plain-home {
+  display: block;
+}
+html[data-tour='off'] .content {
+  padding-top: var(--bar-h);
+}
+html[data-tour='off'] .panel,
+html[data-tour='off'] .panel--wide,
+html[data-tour='off'] .plain-home {
+  position: static;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: 760px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+html[data-tour='off'] .panel::before {
+  display: none;
+}
+html[data-tour='off'] .panel-scroll {
+  overflow: visible;
+  padding: 40px 24px 48px;
+}
+html[data-tour='off'] .panel-close {
+  display: none;
+}
+html[data-tour='off'] .panel-title {
+  font-size: 34px;
+}
+@media (max-width: 819px) {
+  html[data-tour='off'] .panel-scroll {
+    padding: 28px 16px 40px;
+  }
+  html[data-tour='off'] .panel-title {
+    font-size: 28px;
+  }
+}

@@ -1,56 +1,92 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionHeader from '../components/SectionHeader.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import TeardownRow from '../components/TeardownRow.astro';
-import { getProjects, getTeardowns } from '../lib/content';
+import World from '../layouts/World.astro';
+import Panel from '../components/Panel.astro';
+import { meta } from '../data/site';
+import { skillsStand } from '../data/world';
+import { getProjects, getTeardowns, formatDate } from '../lib/content';
 
-const projects = await getProjects();
+const all = await getProjects();
+const shops = all.filter((p) => !skillsStand.includes(p.id));
+const skills = all.filter((p) => skillsStand.includes(p.id));
 const teardowns = await getTeardowns();
 ---
 
-<BaseLayout
-  title="Portfolio"
-  description="Product case studies and teardowns by Arnav Diddi: an OCD treatment app, an AI interview question generator, a privacy-first Instagram tool, and more."
->
-  <section class="section !pt-[72px] max-md:!pt-12">
-    <div class="container-ledger">
-      <SectionHeader as="h1" eyebrow="Portfolio" title="Projects & product teardowns">
-        Things I've built and products I've pulled apart. I write each one up the way I'd want to hear it in a product
-        review: the problem, the user, the decisions, and how I'd measure success.
-      </SectionHeader>
+<World title="Projects" description={meta.portfolio} place="product-row">
+  <Panel place="Product Row">
+    <h1 class="panel-title">Projects</h1>
+    <p class="panel-lede">
+      Every shop on the row is something I built. Each one is written up the way I'd want to hear it in a product
+      review: the problem, the user, the decisions, and how I'd know it's working.
+    </p>
 
-      <h2 class="eyebrow mb-6" id="projects">Projects · {projects.length}</h2>
-      <div class="grid-cards">
-        {projects.map((project) => <ProjectCard project={project} />)}
-      </div>
-    </div>
-  </section>
+    <section id="shops" class="panel-section" aria-label="Shops">
+      <ul class="shop-list">
+        {
+          shops.map((p) => (
+            <li>
+              <a href={`/portfolio/${p.id}`} class="shop">
+                <span class="shop-head">
+                  <span class="shop-name">{p.data.title}</span>
+                  <span class="door-sign" data-status={p.data.status}>
+                    {p.data.status}
+                  </span>
+                </span>
+                <span class="shop-summary">{p.data.summary}</span>
+                <span class="label mt-2 block">{p.data.role}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
-  <section class="section" aria-labelledby="teardowns">
-    <div class="container-ledger">
-      <header class="section-header">
-        <p class="eyebrow mb-3">Product thinking</p>
-        <h2 id="teardowns" class="section-title">Teardowns</h2>
-        <p class="lede mt-5 max-w-[62ch]">
-          Short breakdowns of real products: what they're optimizing for, where they fall short, and what I'd
-          prioritize next, with metrics.
-        </p>
-      </header>
+    <section id="skills" class="panel-section">
+      <span class="label">Skills Stand</span>
+      <h2 class="panel-h2 mt-1">Two Claude skills that replace paywalled apps</h2>
+      <ul class="shop-list">
+        {
+          skills.map((p) => (
+            <li>
+              <a href={`/portfolio/${p.id}`} class="shop">
+                <span class="shop-head">
+                  <span class="shop-name">{p.data.title}</span>
+                  <span class="door-sign" data-status={p.data.status}>
+                    {p.data.status}
+                  </span>
+                </span>
+                <span class="shop-summary">{p.data.summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
+    <section id="teardowns" class="panel-section">
+      <span class="label">Teardown Garage</span>
+      <h2 class="panel-h2 mt-1">Teardowns</h2>
       {
         teardowns.length > 0 ? (
-          <div class="card !p-7 max-sm:!p-5">
+          <ul class="shop-list">
             {teardowns.map((t) => (
-              <TeardownRow teardown={t} />
+              <li>
+                <a href={`/portfolio/teardowns/${t.id}`} class="shop">
+                  <span class="shop-name">{t.data.title}</span>
+                  <span class="shop-summary">{t.data.summary}</span>
+                  <span class="label mt-2 block">
+                    {t.data.company} · {formatDate(t.data.pubDate, 'short')}
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
-          <div class="card flex flex-col items-start gap-3 border-dashed !p-8">
-            <span class="status-chip status-chip--gold">In the works</span>
-            <p class="max-w-[56ch] text-muted">
-              My first teardown, on how Instagram handles follower lists (and why it won't tell you who unfollowed you),
-              is being written now. Check back soon, or{' '}
+          <div class="empty">
+            <span class="door-sign" data-status="In discovery">
+              Opening soon
+            </span>
+            <p>
+              My first teardown is in the works. Check back soon, or{' '}
               <a href="/contact" class="link">
                 tell me which product I should tear down next
               </a>
@@ -59,6 +95,52 @@ const teardowns = await getTeardowns();
           </div>
         )
       }
-    </div>
-  </section>
-</BaseLayout>
+    </section>
+  </Panel>
+</World>
+
+<style>
+  .shop-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .shop {
+    display: block;
+    padding: 14px 16px;
+    border: 1px solid var(--color-ink-900);
+    border-radius: 10px;
+    background: #fffaf0;
+    text-decoration: none;
+  }
+  .shop:hover {
+    background: var(--color-paper-200);
+  }
+  .shop-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+  .shop-name {
+    font-size: 17px;
+    font-weight: 650;
+  }
+  .shop-summary {
+    display: block;
+    margin-top: 6px;
+    font-size: 15px;
+    color: var(--color-ink-700);
+  }
+  .empty {
+    padding: 16px;
+    border: 1px dashed var(--color-ink-700);
+    border-radius: 10px;
+  }
+  .empty p {
+    margin: 10px 0 0;
+  }
+</style>

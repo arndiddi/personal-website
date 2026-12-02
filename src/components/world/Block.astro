@@ -1,0 +1,72 @@
+---
+/**
+ * The pixel block. Draws every entry in src/data/world.ts: the sprite if one
+ * is set, otherwise its flat placeholder shapes. Places are real links.
+ */
+import { block, SCENE, type Entry, type Shape } from '../../data/world';
+import { getCollection } from 'astro:content';
+
+// Signs follow what's published on the live site (drafts don't count).
+const published = (e: { data: { draft?: boolean } }) => !e.data.draft;
+const flags = {
+  noPosts: (await getCollection('blog', published)).length === 0,
+  noTeardowns: (await getCollection('teardowns', published)).length === 0,
+};
+const projects = await getCollection('projects');
+const statusOf = (slug?: string) => projects.find((p) => p.id === slug)?.data.status ?? '';
+
+const shapesFor = (e: Entry) =>
+  e.placeholder
+    .filter((s) => !s.when || flags[s.when])
+    .map((s) => ({ ...s, text: s.text === '$status' ? statusOf(e.project) : s.text }));
+
+const box = (x: number, y: number, w: number, h: number, extra = '') =>
+  `left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}`;
+const fill = (s: Shape) => `background:var(--color-${s.c});${s.ink ? `color:var(--color-${s.ink});` : ''}`;
+
+const entries = [...block].sort((a, b) => a.layer - b.layer);
+---
+
+<div class="stage" data-scene-w={SCENE.width} data-scene-h={SCENE.height}>
+  <div class="scene" id="scene">
+    {
+      entries.map((e) => {
+        const art = e.sprite ? (
+          <img class="sprite" src={e.sprite} alt="" width={e.width} height={e.height} />
+        ) : (
+          shapesFor(e).map((s) => (
+            <span
+              class:list={['px', s.fx && `fx-${s.fx}`, s.text && 'sign', s.small && 'sign-sm']}
+              style={box(s.x, s.y, s.w, s.h, fill(s))}
+            >
+              {s.text && <span>{s.text}</span>}
+            </span>
+          ))
+        );
+        const style = box(e.x, e.y, e.width, e.height, `z-index:${e.layer};`);
+        return e.route ? (
+          <a
+            class="place"
+            href={e.route}
+            data-place={e.id}
+            data-tag={e.y < 28 ? 'below' : 'above'}
+            aria-label={`${e.label}, ${e.hint}`}
+            style={style}
+          >
+            <span class="art" aria-hidden="true">
+              {art}
+            </span>
+            <span class="tag" aria-hidden="true">
+              <span class="tag-name">{e.label}</span>
+              {e.caption && <span class="tag-caption">{e.caption}</span>}
+            </span>
+          </a>
+        ) : (
+          <div class="prop" aria-hidden="true" style={style}>
+            {art}
+          </div>
+        );
+      })
+    }
+  </div>
+</div>

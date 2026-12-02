@@ -1,17 +1,15 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import World from '../layouts/World.astro';
+import Panel from '../components/Panel.astro';
 ---
 
-<BaseLayout title="Page not found">
-  <section class="section">
-    <div class="container-ledger flex flex-col items-start gap-6">
-      <span class="status-chip status-chip--gold">Error 404</span>
-      <h1 class="hero-name">This page <em>doesn't exist.</em></h1>
-      <p class="lede max-w-[52ch]">The link may be old, or the page may have moved.</p>
-      <div class="flex flex-wrap gap-3">
-        <a href="/" class="btn btn-primary">Go home</a>
-        <a href="/portfolio" class="btn btn-ghost">See my work</a>
-      </div>
+<World title="Page not found">
+  <Panel place="Off the map">
+    <h1 class="panel-title">This page doesn't exist.</h1>
+    <p class="panel-lede">The link may be old, or the page may have moved.</p>
+    <div class="mt-6 flex flex-wrap gap-2">
+      <a href="/" class="btn btn-primary">Back to the block</a>
+      <a href="/resume" class="btn">View resume</a>
     </div>
-  </section>
-</BaseLayout>
+  </Panel>
+</World>

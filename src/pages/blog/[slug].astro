@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import World from '../../layouts/World.astro';
+import Panel from '../../components/Panel.astro';
 import DraftBanner from '../../components/DraftBanner.astro';
 import { getPosts, formatDate, readingTime } from '../../lib/content';
 import { site } from '../../data/site';
@@ -15,35 +16,26 @@ const { title, description, pubDate, updatedDate, tags, draft } = post.data;
 const { Content } = await render(post);
 ---
 
-<BaseLayout title={title} description={description} type="article" publishedTime={pubDate}>
-  <article class="section !pt-[72px] max-md:!pt-12">
-    <div class="container-ledger">
-      <div class="mx-auto max-w-[68ch]">
-        <a href="/blog" class="micro text-muted hover:text-accent">← All posts</a>
-        {draft && <div class="mt-6"><DraftBanner /></div>}
+<World title={title} description={description} type="article" publishedTime={pubDate} place="newsstand">
+  <Panel place="The Newsstand" wide>
+    <a href="/blog" class="label link">← All posts</a>
+    {draft && <DraftBanner />}
+    <p class="label mt-5">
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      {updatedDate && <span> · Updated {formatDate(updatedDate)}</span>}
+      <span> · {readingTime(post.body)} min read</span>
+    </p>
+    <h1 class="panel-title mt-2">{title}</h1>
+    <p class="panel-lede">{description}</p>
+    {tags.length > 0 && <div class="mt-4 flex flex-wrap gap-1.5">{tags.map((t) => <span class="chip">{t}</span>)}</div>}
 
-        <header class="mt-8 mb-10 border-b border-line pb-8">
-          <p class="micro text-dim">
-            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-            {updatedDate && <span> · Updated {formatDate(updatedDate)}</span>}
-            <span> · {readingTime(post.body)} min read</span>
-          </p>
-          <h1 class="article-title mt-3">{title}</h1>
-          <p class="lede mt-4">{description}</p>
-          {tags.length > 0 && <div class="mt-5 flex flex-wrap gap-1.5">{tags.map((t) => <span class="tag">{t}</span>)}</div>}
-        </header>
-
-        <div class="prose prose-ledger">
-          <Content />
-        </div>
-
-        <footer class="mt-16 border-t border-line pt-8">
-          <p class="text-muted">
-            Thanks for reading. If this sparked a thought, <a href="/contact" class="link">I'd love to hear it</a>, or
-            find me on <a href={site.linkedin} class="link" target="_blank" rel="noopener">LinkedIn</a>.
-          </p>
-        </footer>
-      </div>
+    <div class="prose prose-panel mt-6 border-t border-stone-300 pt-2">
+      <Content />
     </div>
-  </article>
-</BaseLayout>
+
+    <p class="mt-10 text-ink-700">
+      Thanks for reading. If this sparked a thought, <a href="/contact" class="link">I'd love to hear it</a>, or find
+      me on <a href={site.linkedin} class="link" target="_blank" rel="noopener">LinkedIn</a>.
+    </p>
+  </Panel>
+</World>
