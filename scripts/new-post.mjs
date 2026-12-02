@@ -36,4 +36,4 @@ tags: []
 Start writing here. When you're ready to publish, change \`draft: true\` to \`draft: false\`.
 `,
 );
-console.log(`Created ${file}\nPreview it at http://localhost:4321/blog/${slug} while \`npm run dev\` is running.`);
+console.log(`Created ${file}\nPreview it at http://localhost:4322/blog/${slug} while \`npm run dev\` is running.`);

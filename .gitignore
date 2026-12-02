@@ -19,3 +19,6 @@ npm-debug.log*
 
 # Blog skill working drafts (local only)
 .blog-drafts/
+
+# Claude desktop preview config (has this Mac's folder path; local only)
+.claude/launch.json

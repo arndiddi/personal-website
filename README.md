@@ -35,9 +35,11 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:4321. Pages reload as you save files. **Drafts are visible locally** (with a "Draft preview" banner) but never on the live site.
+Then open `localhost:4322` in your browser. Pages reload as you save files. **Drafts are visible locally** (with a "Draft preview" banner) but never on the live site.
 
-> If port 4321 is busy, Astro picks the next free one; check the terminal output for the URL.
+> `localhost` means *your own computer*, so that address only works on the machine where `npm run dev` is running, and it shows whatever is running there. To see the public site, use https://arnavdiddi.netlify.app.
+>
+> This site is pinned to port 4322 (in `astro.config.mjs`) so it never collides with other projects on Astro's default port, 4321. If 4322 is busy, Astro picks the next free one; check the terminal output for the URL.
 
 ---
 
@@ -66,7 +68,7 @@ Everything you'd want to change lives in plain text files:
 npm run new-post "My Post Title"
 ```
 
-That creates `src/content/blog/my-post-title.md` as a **draft**. Write it, preview it at `localhost:4321/blog/my-post-title`, then change `draft: true` → `draft: false` and push. (You can also copy `src/content/blog/_template.md`.)
+That creates `src/content/blog/my-post-title.md` as a **draft**. Write it, preview it at `localhost:4322/blog/my-post-title`, then change `draft: true` → `draft: false` and push. (You can also copy `src/content/blog/_template.md`.)
 
 Frontmatter fields (the block between the `---` lines):
 
@@ -132,9 +134,26 @@ Netlify sees the push and rebuilds the live site in about 1–2 minutes.
 
 ---
 
-## 4. Blog API
+## 4. Blogging with Claude: the `/blog` command
 
-Create, edit, publish, and unpublish posts by calling an endpoint, from a script, a shortcut, Postman, or Claude.
+The easiest way to write and manage posts. Type `/blog` in Claude Code (or just ask, e.g. "draft a blog post about…") and Claude writes the post with you, shows a preview, and saves, publishes, edits, unpublishes, or deletes it. **It never changes the site without your explicit yes** for that exact action.
+
+It works in two modes and picks the right one automatically:
+
+| | **Local mode** | **API mode** |
+| --- | --- | --- |
+| Where | Claude Code on this Mac, in this folder | Claude cloud sessions (claude.ai, phone, another computer) |
+| How it saves | Edits `src/content/blog/<slug>.md` and pushes only that file with your GitHub login | Calls the Blog API below, which commits to GitHub |
+| Key needed | None | `BLOG_API_KEY`, stored as a network secret on the cloud environment (never pasted in chat) |
+| Preview | The real page at `localhost:4322/blog/<slug>`, plus a preview in chat | A preview in chat |
+
+In cloud sessions, select the `arndiddi/personal-website` repo so the skill loads. The skill lives in `.claude/skills/blog/`.
+
+---
+
+## 5. Blog API
+
+Create, edit, publish, and unpublish posts by calling an endpoint, from a script, a shortcut, Postman, or Claude (the `/blog` command uses it in cloud sessions).
 
 **How it works:** the API saves each post as a Markdown file in `src/content/blog/` by **committing it to your GitHub repo**. That commit triggers a Netlify rebuild, so:
 
@@ -145,7 +164,7 @@ Create, edit, publish, and unpublish posts by calling an endpoint, from a script
 
 **Auth:** every request needs your key in a header: `Authorization: Bearer <BLOG_API_KEY>` (or `x-api-key: <BLOG_API_KEY>`).
 
-Below, `SITE` is your live URL (or `http://localhost:4321` locally) and `KEY` is your API key:
+Below, `SITE` is your live URL (or `http://localhost:4322` locally) and `KEY` is your API key:
 
 ```bash
 export SITE=https://your-site.netlify.app KEY=your-api-key
@@ -228,7 +247,7 @@ curl "$SITE/api/posts/what-i-learned-shipping-my-first-ai-feature" -H "Authoriza
 
 ---
 
-## 5. Project structure
+## 6. Project structure
 
 ```text
 src/
@@ -252,6 +271,8 @@ src/
 public/
   Arnav_Diddi_Resume.pdf     Download on /resume
 scripts/new-post.mjs         `npm run new-post "Title"`
+scripts/netlify-ignore.mjs   Skips Netlify builds for draft-only changes
+.claude/skills/blog/         The `/blog` command for Claude
 netlify.toml                 Build settings for Netlify
 ```
 
