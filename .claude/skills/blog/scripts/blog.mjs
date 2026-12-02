@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 /**
- * Blog API helper for the /blog skill.
+ * Blog helper for the /blog skill. Two modes, picked automatically (see detectMode):
+ *
+ * - API mode (cloud sessions, or wherever BLOG_API_KEY is set): calls the site's Blog API.
+ * - Local mode (Arnav's own computer, no key): edits src/content/blog/<slug>.md in this repo
+ *   and commits + pushes only that file with the computer's GitHub login. See local.mjs.
+ *   Adds preview commands that show posts on the local dev server before anything is saved.
  *
  * Security:
  * - Preferred in Claude cloud sessions: a "network secret" on the cloud environment for the
@@ -14,8 +19,11 @@
  * - `create` saves a hidden draft unless --publish is given (only after the user approved
  *   publishing). Creating and publishing in one call makes one commit = one Netlify deploy.
  *
- * Usage (Node 18+):
- *   node blog.mjs check
+ * Usage (Node 18+; local mode needs Node 22.18+):
+ *   node blog.mjs check                                      (also reports the mode)
+ *   node blog.mjs preview <meta.json> [body.md]              (local mode only, no --confirm)
+ *   node blog.mjs preview-update <slug> <changes.json> [body.md]   (local mode only)
+ *   node blog.mjs discard <slug>                             (local mode only: undo a preview)
  *   node blog.mjs list
  *   node blog.mjs get <slug>
  *   node blog.mjs create <meta.json> [body.md] --confirm      (saved as a hidden draft)
@@ -28,14 +36,35 @@
  * Env:
  *   BLOG_API_KEY   optional when a network secret supplies the key, otherwise required
  *   BLOG_SITE_URL  optional, defaults to https://arnavdiddi.netlify.app
+ *   BLOG_MODE      optional override: "api" or "local"
+ *   BLOG_PREVIEW_URL  optional, local dev server (default http://localhost:4322)
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const DEFAULT_SITE = 'https://arnavdiddi.netlify.app';
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const WRITES = new Set(['create', 'update', 'publish', 'unpublish', 'delete']);
 
 const KEY = (process.env.BLOG_API_KEY ?? '').trim();
+const LOCAL_ONLY = new Set(['preview', 'preview-update', 'discard']);
+
+/** The repo root (this file lives in <root>/.claude/skills/blog/scripts/). */
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
+
+function detectMode() {
+  const forced = (process.env.BLOG_MODE ?? '').trim().toLowerCase();
+  if (forced === 'api' || forced === 'local') return { mode: forced, reason: `BLOG_MODE=${forced}` };
+  if (KEY) return { mode: 'api', reason: 'BLOG_API_KEY is set' };
+  if (process.env.CLAUDE_CODE_REMOTE === 'true') return { mode: 'api', reason: 'cloud session (key comes from the network secret)' };
+  // Cloud VMs run Linux; Arnav's own computer is a Mac.
+  const isRepo = existsSync(join(ROOT, 'src/content/blog')) && existsSync(join(ROOT, 'src/lib/api/markdown.ts'));
+  if (isRepo && process.platform !== 'linux') {
+    return { mode: 'local', reason: 'on your own computer in the site repo, with no API key: posts are saved with git' };
+  }
+  return { mode: 'api', reason: 'default (no repo checkout or running on Linux)' };
+}
 
 /** Never let the key reach stdout/stderr, even inside an error message. */
 function scrub(text) {
@@ -139,7 +168,7 @@ const publishNow = args.includes('--publish');
 const [cmd, a, b, c] = args.filter((x) => x !== '--confirm' && x !== '--publish');
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  out('Commands: check | list | get <slug> | create <meta.json> [body.md] [--publish] | update <slug> <changes.json> [body.md] | publish <slug> | unpublish <slug> | delete <slug>\nWrites need --confirm (only after the user says yes in chat).');
+  out('Commands: check | list | get <slug> | create <meta.json> [body.md] [--publish] | update <slug> <changes.json> [body.md] | publish <slug> | unpublish <slug> | delete <slug>\nLocal mode only: preview <meta.json> [body.md] | preview-update <slug> <changes.json> [body.md] | discard <slug>\nWrites need --confirm (only after the user says yes in chat).');
   process.exit(0);
 }
 
@@ -147,11 +176,23 @@ if (WRITES.has(cmd) && !confirmed) {
   die(`"${cmd}" changes the live site's repo. Show the user exactly what will happen, get an explicit yes in chat, then re-run with --confirm.`, 3);
 }
 
+const { mode, reason } = detectMode();
+if (mode === 'local') {
+  const { runLocal } = await import('./local.mjs');
+  await runLocal({ root: ROOT, cmd, a, b, c, publishNow, out, die, readJsonFile, readBody, slugArg, reason });
+  process.exit(0);
+}
+if (LOCAL_ONLY.has(cmd)) {
+  die(`"${cmd}" only works in local mode (on your own computer). In API mode, preview the post by rendering it in chat.`);
+}
+
 switch (cmd) {
   case 'check': {
     const data = await call('GET', '/api/posts');
     out({
       ok: true,
+      mode: 'api',
+      why: reason,
       site: siteUrl(),
       key: KEY ? 'from BLOG_API_KEY env var (value hidden)' : 'from network secret (never in this VM)',
       posts: data.count,
