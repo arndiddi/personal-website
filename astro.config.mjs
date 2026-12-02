@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 // Netlify sets `URL` to your live site address during every build, so links in
-// the sitemap and RSS feed are always correct. Locally it falls back to localhost.
+// the sitemap are always correct. Locally it falls back to localhost.
 // Once you have a custom domain, you can hard-code it here instead.
 const site = process.env.URL ?? 'http://localhost:4322';
 

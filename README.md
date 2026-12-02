@@ -14,7 +14,7 @@ My personal and recruiting site. Built with **Astro + Tailwind CSS**, deployed o
 | `/resume` | Education, work, leadership & activities, skills, PDF download |
 | `/blog` and `/blog/<post>` | Blog list and individual posts |
 | `/contact` | Contact form with reCAPTCHA (Netlify Forms) |
-| `/rss.xml`, `/sitemap-index.xml` | Feeds for readers and search engines |
+| `/sitemap-index.xml` | Sitemap for search engines |
 | `/api/posts` | Private blog API (create, edit, draft, delete) |
 
 ---
@@ -130,7 +130,7 @@ Netlify sees the push and rebuilds the live site in about 1–2 minutes.
    | `GITHUB_BRANCH` | `main` |
 
    Then redeploy so the functions pick them up.
-5. **(Optional) Custom domain:** Netlify → **Domain management**. The sitemap and RSS automatically use whatever URL Netlify serves.
+5. **(Optional) Custom domain:** Netlify → **Domain management**. The sitemap automatically uses whatever URL Netlify serves.
 
 ---
 

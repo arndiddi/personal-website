@@ -292,6 +292,13 @@ html[data-mail='sent'] .scene .fx-flag {
   transform: rotate(-90deg);
 }
 
+/* Phones: the active place keeps its outline, but its tag only shows on focus. */
+@media (max-width: 819px) {
+  .scene .place[aria-current]:not(:focus-visible) .tag {
+    display: none;
+  }
+}
+
 /* Mobile: the block fits the screen width; if that's too small to tap, it pans. */
 .pan-hint {
   display: none;
