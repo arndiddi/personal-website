@@ -24,9 +24,19 @@ interface Props {
   place?: string;
   /** Mailbox flag up (after sending the contact form). */
   mail?: 'sent';
+  /** Which scene the camera shows: the block, or my room on /about. */
+  scene?: 'block' | 'room';
 }
 
-const { title, description = site.description, type = 'website', publishedTime, place, mail } = Astro.props;
+const {
+  title,
+  description = site.description,
+  type = 'website',
+  publishedTime,
+  place,
+  mail,
+  scene = 'block',
+} = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(cleanPath(Astro.url), Astro.site);
 const ogImage = await getImage({ src: headshot, width: 720, height: 720, fit: 'cover', format: 'jpg' });
@@ -34,7 +44,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-tour="on" data-place={place} data-mail={mail}>
+<html lang="en" data-tour="on" data-place={place} data-mail={mail} data-scene={scene}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -69,6 +79,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
         }
         window.__applyBlockState = function (doc) {
           var root = doc.documentElement;
+          root.dataset.js = '1';
           root.dataset.tour = window.__tour || get('block:tour') || 'on';
           if (window.__welcome === 'off' || get('block:welcome') === 'off') root.dataset.welcome = 'off';
         };
@@ -92,20 +103,53 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
       transition:animate="none"
     >
       <div class="pan-hint" aria-hidden="true"><span>Swipe to look around ↔</span></div>
-      <Block />
+      <Block scene={scene} />
       <script is:inline>
-        // Scale the 480 by 270 block by the largest whole number that fits.
+        // Scale the 480 by 270 scenes by the largest whole number that fits.
         // Phones scale to the screen width, and pan sideways if that gets too small to tap.
-        // The camera then eases the block toward the active place so the panel never hides it.
+        // The camera then frames the active place beside the panel, and on /about
+        // pushes into the Brownstone window and crossfades to my room.
         (function () {
           var world = document.getElementById('world');
-          var stage = world.querySelector('.stage');
+          var wrap = world.querySelector('.stages');
           var root = document.documentElement;
           var ZOOM = 1.2;
+          var timer;
           // Panel sections that belong to another place (/resume#experience is The Office).
           var hashPlaces = { '#experience': 'office', '#education': 'campus', '#skills': 'skills', '#teardowns': 'garage' };
+          function stageOf(name) {
+            return world.querySelector('.stage[data-scene="' + name + '"]');
+          }
+          function wantScene() {
+            return root.dataset.scene === 'room' ? 'room' : 'block';
+          }
+          // Room objects own sections of the About panel (/about#basketball); #anime belongs to the TV.
+          function roomPlace() {
+            var h = location.hash;
+            if (h) {
+              var links = stageOf('room').querySelectorAll('.place');
+              for (var i = 0; i < links.length; i++) if (links[i].hash === h) return links[i].dataset.place;
+              var sec = document.getElementById(decodeURIComponent(h.slice(1)));
+              var owner = sec && sec.closest('[data-object]');
+              if (owner) return owner.dataset.object;
+            }
+            return 'desk';
+          }
           window.__placeFor = function () {
+            if (wantScene() === 'room') return roomPlace();
             return hashPlaces[location.hash] || root.dataset.place || '';
+          };
+          // The About panel shows the section for the active room object (Skip the tour shows them all).
+          window.__roomSections = function () {
+            var active = roomPlace();
+            document.querySelectorAll('[data-object]').forEach(function (el) {
+              if (el.dataset.object === active) el.setAttribute('data-active', '');
+              else el.removeAttribute('data-active');
+            });
+            document.querySelectorAll('[data-room-link]').forEach(function (a) {
+              if (a.dataset.roomLink === active) a.setAttribute('aria-current', 'true');
+              else a.removeAttribute('aria-current');
+            });
           };
           function scale() {
             return parseFloat(world.style.getPropertyValue('--s')) || 1;
@@ -123,46 +167,107 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
             world.style.setProperty('--s', String(s));
             world.dataset.pan = pan ? '1' : '0';
           }
-          // Keep [lo, hi] of the stage covering the visible span [a, b], or centered in it when smaller.
+          // Keep the stage covering the visible span [a, b], or centered in it when smaller.
           function clamp(pos, size, a, b) {
             if (size <= b - a) return a + (b - a - size) / 2;
             return Math.min(a, Math.max(b - size, pos));
           }
-          function camera(animate) {
-            if (root.dataset.tour === 'off') return;
-            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            var s = scale();
-            var place = world.querySelector('.place[data-place="' + window.__placeFor() + '"]');
+          // The visible area: left of the panel, below the top bar.
+          function view() {
+            var panel = document.querySelector('.panel');
+            return {
+              panel: !!panel,
+              right: panel ? panel.getBoundingClientRect().left - 16 : world.clientWidth,
+              bottom: world.clientHeight,
+            };
+          }
+          function at(cx, cy, z, v, s, clamped) {
+            var x = v.right / 2 - cx * s * z;
+            var y = v.bottom / 2 - cy * s * z;
+            if (clamped) {
+              x = clamp(x, 480 * s * z, 0, v.right);
+              y = clamp(y, 270 * s * z, 0, v.bottom);
+            }
+            return { tx: Math.round(x - wrap.offsetLeft), ty: Math.round(y - wrap.offsetTop), z: z };
+          }
+          function frame(name, place, s) {
+            var v = view();
+            if (!v.panel) return { tx: 0, ty: 0, z: 1 };
+            if (name === 'room') {
+              // The whole room fits beside the panel, so every object can be clicked.
+              var z = Math.min(1, (v.right - 32) / (480 * s), (v.bottom - 32) / (270 * s));
+              return at(240, 135, z, v, s, true);
+            }
             var cx = place ? place.offsetLeft + place.offsetWidth / 2 : 240;
             var cy = place ? place.offsetTop + place.offsetHeight / 2 : 135;
-            var panel = document.querySelector('.panel');
-            world.dataset.camAnim = animate && !reduce ? '1' : '0';
+            return at(cx, cy, ZOOM, v, s, true);
+          }
+          // Right up against the Brownstone's top floor window.
+          function windowFrame(s) {
+            var v = view();
+            var r = stageOf('block').dataset.window.split(',').map(Number);
+            var z = Math.min((v.right * 0.9) / (r[2] * s), (v.bottom * 0.9) / (r[3] * s));
+            return at(r[0] + r[2] / 2, r[1] + r[3] / 2, z, v, s, false);
+          }
+          function apply(stage, f, anim) {
+            stage.dataset.anim = anim ? '1' : '0';
+            stage.style.setProperty('--z', String(f.z));
+            stage.style.transform =
+              f.z === 1 && !f.tx && !f.ty ? '' : 'translate(' + f.tx + 'px,' + f.ty + 'px) scale(' + f.z + ')';
+          }
+          function show(stage, other) {
+            stage.removeAttribute('data-off');
+            other.setAttribute('data-off', '');
+          }
+          function camera(animate) {
+            var want = wantScene();
+            var stage = stageOf(want);
+            var other = stageOf(want === 'room' ? 'block' : 'room');
+            var have = world.dataset.scene || (stageOf('room').hasAttribute('data-off') ? 'block' : 'room');
+            world.dataset.scene = want;
+            clearTimeout(timer);
+            if (root.dataset.tour === 'off') {
+              show(stage, other);
+              return;
+            }
+            var go = animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var s = scale();
+            var place = stage.querySelector('.place[data-place="' + window.__placeFor() + '"]');
 
-            // Phones: the sheet sits under the block, so just pan to the place.
+            // Phones: the sheet sits under the scene, so just pan to the place.
             if (document.documentElement.clientWidth < 820) {
-              stage.style.transform = '';
+              apply(stage, { tx: 0, ty: 0, z: 1 }, false);
+              apply(other, { tx: 0, ty: 0, z: 1 }, false);
+              show(stage, other);
               if (world.dataset.pan === '1') {
-                var left = Math.max(0, Math.min(480 - world.clientWidth, cx - world.clientWidth / 2));
-                world.scrollTo({ left: place ? left : (480 - world.clientWidth) / 2, behavior: animate && !reduce ? 'smooth' : 'auto' });
+                var max = 480 * s - world.clientWidth;
+                var cx = place ? (place.offsetLeft + place.offsetWidth / 2) * s : 240 * s;
+                world.scrollTo({ left: Math.max(0, Math.min(max, cx - world.clientWidth / 2)), behavior: go ? 'smooth' : 'auto' });
               }
               return;
             }
 
-            // Desktop with no panel (/): the whole block, centered.
-            if (!panel) {
-              stage.style.transform = '';
+            var target = frame(want, place, s);
+            if (want !== have && go) {
+              if (want === 'room') {
+                // Push into the window: the block zooms in and fades, then the room fades in.
+                apply(other, windowFrame(s), true);
+                other.setAttribute('data-off', '');
+                apply(stage, target, false);
+                timer = setTimeout(function () { stage.removeAttribute('data-off'); }, 220);
+              } else {
+                // Back out through the window: the room fades, the block zooms out from it.
+                other.dataset.anim = '0';
+                other.setAttribute('data-off', '');
+                apply(stage, windowFrame(s), false);
+                stage.getBoundingClientRect();
+                stage.removeAttribute('data-off');
+                apply(stage, target, true);
+              }
               return;
             }
-            var z = ZOOM;
-            var w = 480 * s * z;
-            var h = 270 * s * z;
-            var right = panel.getBoundingClientRect().left - 16;
-            var bottom = world.clientHeight;
-            var x = clamp(right / 2 - cx * s * z, w, 0, right);
-            var y = clamp(bottom / 2 - cy * s * z, h, 0, bottom);
-            var tx = Math.round(x - stage.offsetLeft);
-            var ty = Math.round(y - stage.offsetTop);
-            stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+            show(stage, other);
+            apply(stage, target, go);
           }
           fit();
           // Phones fire resize when the address bar hides; only reframe when the width changes.
@@ -188,6 +293,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
       // First paint only: frame the active place before anything shows (later moves ease in world.ts).
       if (!window.__camInit && window.__camera) {
         window.__camInit = true;
+        window.__roomSections();
         window.__camera(false);
       }
     </script>

@@ -1,10 +1,17 @@
 ---
 /**
- * The pixel block. Draws every entry in src/data/world.ts: the sprite if one
- * is set, otherwise its flat placeholder shapes. Places are real links.
+ * The pixel world: two 480 by 270 scenes from src/data/world.ts, the block
+ * and my room (/about). Each entry draws its sprite if one is set, otherwise
+ * its flat placeholder shapes. Places are real links.
  */
-import { block, SCENE, type Entry, type Shape } from '../../data/world';
+import { block, room, roomWindow, SCENE, type Entry, type Shape } from '../../data/world';
 import { getCollection } from 'astro:content';
+
+interface Props {
+  /** The scene showing on first paint. */
+  scene?: 'block' | 'room';
+}
+const { scene = 'block' } = Astro.props;
 
 // Signs follow what's published on the live site (drafts don't count).
 const published = (e: { data: { draft?: boolean } }) => !e.data.draft;
@@ -24,51 +31,64 @@ const box = (x: number, y: number, w: number, h: number, extra = '') =>
   `left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}`;
 const fill = (s: Shape) => `background:var(--color-${s.c});${s.ink ? `color:var(--color-${s.ink});` : ''}`;
 
-const entries = [...block].sort((a, b) => a.layer - b.layer);
+const scenes = [
+  { id: 'block', entries: block },
+  { id: 'room', entries: room },
+].map((s) => ({ ...s, entries: [...s.entries].sort((a, b) => a.layer - b.layer) }));
+const win = [roomWindow.x, roomWindow.y, roomWindow.width, roomWindow.height].join(',');
 ---
 
-<div class="stage" data-scene-w={SCENE.width} data-scene-h={SCENE.height}>
-  <div class="scene" id="scene">
-    {
-      entries.map((e) => {
-        const art = e.sprite ? (
-          <img class="sprite" src={e.sprite} alt="" width={e.width} height={e.height} />
-        ) : (
-          shapesFor(e).map((s) => (
-            <span
-              class:list={['px', s.fx && `fx-${s.fx}`, s.text && 'sign', s.small && 'sign-sm']}
-              style={box(s.x, s.y, s.w, s.h, fill(s))}
-            >
-              {s.text && <span>{s.text}</span>}
-            </span>
-          ))
-        );
-        const style = box(e.x, e.y, e.width, e.height, `z-index:${e.layer};`);
-        return e.route ? (
-          <a
-            class="place"
-            href={e.route}
-            data-place={e.id}
-            data-tag={e.y < 28 ? 'below' : 'above'}
-            data-edge={e.x < 40 ? 'left' : e.x + e.width > 440 ? 'right' : undefined}
-            aria-label={`${e.label}, ${e.hint}`}
-            style={style}
-          >
-            <span class="art" aria-hidden="true">
-              {art}
-            </span>
-            <span class="tag" aria-hidden="true">
-              <span class="tag-name">{e.label}</span>
-              {e.hint && <span class="tag-hint">{e.hint}</span>}
-              {e.caption && <span class="tag-caption">{e.caption}</span>}
-            </span>
-          </a>
-        ) : (
-          <div class="prop" aria-hidden="true" style={style}>
-            {art}
-          </div>
-        );
-      })
-    }
-  </div>
+<div class="stages" data-scene-w={SCENE.width} data-scene-h={SCENE.height}>
+  {
+    scenes.map((sc) => (
+      <div
+        class="stage"
+        data-scene={sc.id}
+        data-off={sc.id === scene ? undefined : ''}
+        data-window={sc.id === 'block' ? win : undefined}
+      >
+        <div class="scene" id={sc.id === 'block' ? 'scene' : `scene-${sc.id}`}>
+          {sc.entries.map((e) => {
+            const art = e.sprite ? (
+              <img class="sprite" src={e.sprite} alt="" width={e.width} height={e.height} />
+            ) : (
+              shapesFor(e).map((s) => (
+                <span
+                  class:list={['px', s.fx && `fx-${s.fx}`, s.text && 'sign', s.small && 'sign-sm']}
+                  style={box(s.x, s.y, s.w, s.h, fill(s))}
+                >
+                  {s.text && <span>{s.text}</span>}
+                </span>
+              ))
+            );
+            const style = box(e.x, e.y, e.width, e.height, `z-index:${e.layer};`);
+            return e.route ? (
+              <a
+                class="place"
+                href={e.route}
+                data-place={e.id}
+                data-tag={e.y < 28 ? 'below' : 'above'}
+                data-edge={e.x < 40 ? 'left' : e.x + e.width > 440 ? 'right' : undefined}
+                aria-label={`${e.label}, ${e.hint}`}
+                style={style}
+              >
+                <span class="art" aria-hidden="true">
+                  {art}
+                </span>
+                <span class="tag" aria-hidden="true">
+                  <span class="tag-name">{e.label}</span>
+                  {e.hint && <span class="tag-hint">{e.hint}</span>}
+                  {e.caption && <span class="tag-caption">{e.caption}</span>}
+                </span>
+              </a>
+            ) : (
+              <div class="prop" aria-hidden="true" style={style}>
+                {art}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    ))
+  }
 </div>

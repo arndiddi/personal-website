@@ -147,19 +147,43 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* clip, not hidden: focus and hash jumps must never scroll the camera's frame. */
   overflow: hidden;
+  overflow: clip;
   background: var(--color-night-900);
 }
-.stage {
+.stages {
   position: relative;
   flex: none;
   width: calc(480px * var(--s, 1));
   height: calc(270px * var(--s, 1));
-  transform-origin: 0 0;
 }
-/* The camera: world.ts and the layout script set the transform; it eases over about 400ms. */
-.world[data-cam-anim='1'] .stage {
-  transition: transform 420ms cubic-bezier(0.22, 0.7, 0.2, 1);
+/* One stage per scene (the block, my room), stacked. The camera transforms each stage. */
+.stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: opacity 280ms ease;
+}
+.stage[data-off] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 280ms ease,
+    visibility 0s linear 280ms;
+}
+/* The camera eases over about 400ms. */
+.stage[data-anim='1'] {
+  transition:
+    transform 420ms cubic-bezier(0.22, 0.7, 0.2, 1),
+    opacity 280ms ease;
+}
+.stage[data-anim='1'][data-off] {
+  transition:
+    transform 420ms cubic-bezier(0.45, 0, 0.8, 0.4),
+    opacity 240ms ease 180ms,
+    visibility 0s linear 420ms;
 }
 .scene {
   position: absolute;
@@ -169,7 +193,8 @@
   height: 270px;
   transform-origin: 0 0;
   transform: scale(var(--s, 1));
-  --inv: calc(1 / var(--s, 1));
+  /* Name tags stay the same size however far the camera zooms. */
+  --inv: calc(1 / (var(--s, 1) * var(--z, 1)));
 }
 .scene .place,
 .scene .prop,
@@ -348,7 +373,7 @@ html[data-mail='sent'] .scene .fx-flag {
   .world::-webkit-scrollbar {
     display: none;
   }
-  .stage {
+  .stages {
     margin: 0 auto;
   }
   .world[data-pan='1'] .pan-hint {

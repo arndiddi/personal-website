@@ -1,6 +1,7 @@
 /**
  * ABOUT COPY: the room on /about. The desk opens the bio, the bookshelf opens
- * "How I think about product". Interest boxes live in src/content/interests.
+ * "How I think about product". Interest boxes live in src/content/interests;
+ * `interestObject` says which room object (in src/data/world.ts) opens each one.
  * Bio paragraphs are HTML so names can link to their case studies.
  * Visible text uses no hyphens or dashes.
  */
@@ -38,3 +39,12 @@ export const principles = [
     body: 'Before I build, I try to write down how I’ll know it worked. On BiteBrief, the riskiest assumption was whether people would read a highlighted number as “better”, so that was the first thing I tested with users.',
   },
 ];
+
+/** Which room object opens each interest box (ids from `room` in src/data/world.ts). */
+export const interestObject: Record<string, string> = {
+  weightlifting: 'gym-bag',
+  basketball: 'basketball',
+  skiing: 'skis',
+  media: 'tv',
+  anime: 'tv',
+};

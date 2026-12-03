@@ -14,6 +14,7 @@ type BlockWindow = Window & {
   __fitWorld?: () => void;
   __camera?: (animate: boolean) => void;
   __placeFor?: () => string;
+  __roomSections?: () => void;
 };
 const w = window as BlockWindow;
 const root = document.documentElement;
@@ -36,10 +37,8 @@ function setTour(off: boolean) {
   root.dataset.tour = w.__tour;
   save('block:tour', w.__tour);
   syncToggle();
-  if (!off) {
-    w.__fitWorld?.();
-    w.__camera?.(false);
-  }
+  if (!off) w.__fitWorld?.();
+  w.__camera?.(false);
 }
 
 function dismissWelcome() {
@@ -82,6 +81,11 @@ function syncHash() {
   if (location.hash === lastHash) return;
   lastHash = location.hash;
   markActivePlace();
+  // In my room, each object swaps the About panel to its own section.
+  if (root.dataset.scene === 'room') {
+    w.__roomSections?.();
+    if (root.dataset.tour !== 'off') document.querySelector('[data-panel-scroll]')?.scrollTo(0, 0);
+  }
   w.__camera?.(true);
 }
 window.addEventListener('hashchange', syncHash);
@@ -104,13 +108,15 @@ document.addEventListener('keydown', (event) => {
 let returnTo = '';
 document.addEventListener('astro:before-preparation', (event) => {
   const to = (event as Event & { to: URL }).to;
-  returnTo = to.pathname === '/' && document.querySelector('.panel') ? currentPlace() ?? '' : '';
+  const leaving = root.dataset.scene === 'room' ? 'brownstone' : currentPlace() ?? '';
+  returnTo = to.pathname === '/' && document.querySelector('.panel') ? leaving : '';
 });
 
 // After each navigation the panel is new and the block is the same: mark the place, ease over.
 document.addEventListener('astro:after-swap', () => {
   lastHash = location.hash;
   markActivePlace();
+  w.__roomSections?.();
   w.__camera?.(true);
 });
 

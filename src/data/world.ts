@@ -525,3 +525,260 @@ export function placeForProject(slug: string): string {
   if (skillsStand.includes(slug)) return 'skills';
   return block.some((e) => e.id === slug) ? slug : 'product-row';
 }
+
+// ── My room (/about) ───────────────────────────────────────
+// A second 480 by 270 scene. On /about the camera pushes into this window
+// on the Brownstone (block coordinates) and crossfades to the room.
+export const roomWindow = { x: 384, y: 10, width: 48, height: 20 } as const;
+
+const book = (x: number, y: number, h: number, c: Color, w = 6): Shape => r(x, y + (26 - h), w, h, c);
+const shelfRow = (y: number, colors: Color[]): Shape[] => {
+  let x = 6;
+  return colors.map((c, k) => {
+    const w = k % 3 === 1 ? 5 : 6;
+    const s = book(x, y, 18 + ((k * 5) % 9), c, w);
+    x += w + 1;
+    return s;
+  });
+};
+
+/** The room: objects are links to sections of the About panel (/about#basketball). */
+export const room: Entry[] = [
+  // ── Scenery ──────────────────────────────────────────────
+  {
+    id: 'room-walls',
+    label: 'Walls and floor',
+    x: 0,
+    y: 0,
+    width: 480,
+    height: 270,
+    layer: 0,
+    placeholder: [
+      r(0, 0, 480, 198, 'paper-200'),
+      ...Array.from({ length: 15 }, (_, k) => r(16 + k * 32, 6, 2, 190, 'paper-50')),
+      r(0, 0, 480, 6, 'wood-800'),
+      r(0, 196, 480, 6, 'wood-800'),
+      r(0, 202, 480, 68, 'wood-500'),
+      ...[220, 238, 256].map((y) => r(0, y, 480, 1, 'wood-800')),
+      // Rug
+      r(112, 224, 196, 40, 'brick-500'),
+      r(116, 228, 188, 32, 'brick-300'),
+      // Pennant over the desk
+      r(118, 36, 2, 26, 'wood-800'),
+      r(120, 36, 36, 12, 'husky'),
+      r(120, 48, 24, 6, 'husky'),
+    ],
+  },
+  {
+    id: 'room-door',
+    label: 'Door',
+    x: 444,
+    y: 62,
+    width: 36,
+    height: 140,
+    layer: 1,
+    placeholder: [r(0, 0, 36, 140, 'wood-800'), r(4, 4, 32, 136, 'brick-700'), r(8, 10, 24, 40, 'brick-900'), r(8, 60, 24, 60, 'brick-900'), r(8, 74, 4, 4, 'amber-500')],
+  },
+
+  // ── Objects ──────────────────────────────────────────────
+  {
+    id: 'bookshelf',
+    label: 'Bookshelf',
+    route: '/about#product',
+    hint: 'how I think about product',
+    caption: 'Three ideas I keep coming back to when I build.',
+    x: 8,
+    y: 52,
+    width: 60,
+    height: 150,
+    layer: 2,
+    placeholder: [
+      r(0, 0, 60, 150, 'wood-800'),
+      r(4, 4, 52, 142, 'wood-500'),
+      ...[34, 70, 106].map((y) => r(4, y, 52, 4, 'wood-800')),
+      ...shelfRow(6, ['husky', 'night-600', 'paper-50', 'leaf-600', 'amber-500', 'brick-300', 'stone-500']),
+      ...shelfRow(42, ['leaf-300', 'brick-500', 'night-900', 'amber-200', 'stone-300', 'husky', 'leaf-900']),
+      ...shelfRow(78, ['night-600', 'paper-50', 'brick-300', 'stone-700', 'leaf-600', 'amber-500']),
+      r(8, 124, 18, 18, 'stone-300'),
+      r(30, 128, 22, 14, 'leaf-600'),
+      r(34, 120, 14, 10, 'leaf-300'),
+    ],
+  },
+  {
+    id: 'desk',
+    label: 'Desk',
+    route: '/about',
+    hint: 'about me',
+    caption: 'Who I am and what I’m working toward.',
+    x: 76,
+    y: 96,
+    width: 128,
+    height: 110,
+    layer: 2,
+    placeholder: [
+      // Desk lamp
+      r(14, 30, 2, 28, 'stone-700'),
+      r(6, 24, 20, 8, 'amber-500', { fx: 'glow' }),
+      // Monitor
+      r(36, 0, 56, 40, 'ink-900'),
+      r(40, 4, 48, 30, 'night-600'),
+      r(44, 10, 28, 2, 'amber-200'),
+      r(44, 16, 36, 2, 'paper-200'),
+      r(44, 22, 20, 2, 'paper-200'),
+      r(60, 40, 8, 12, 'ink-700'),
+      r(52, 52, 24, 4, 'ink-700'),
+      // Keyboard and mug
+      r(44, 56, 36, 3, 'stone-500'),
+      r(98, 48, 7, 9, 'paper-50'),
+      r(105, 50, 2, 4, 'paper-50'),
+      // Desk
+      r(0, 59, 128, 7, 'wood-800'),
+      r(4, 66, 6, 44, 'wood-800'),
+      r(118, 66, 6, 44, 'wood-800'),
+      r(84, 66, 34, 26, 'wood-500'),
+      r(84, 78, 34, 1, 'wood-800'),
+      r(98, 71, 6, 2, 'amber-500'),
+      r(98, 84, 6, 2, 'amber-500'),
+    ],
+  },
+  {
+    id: 'room-window',
+    label: 'Window',
+    route: '/',
+    hint: 'back to the block',
+    caption: 'Step back out onto the block.',
+    x: 206,
+    y: 18,
+    width: 84,
+    height: 88,
+    layer: 2,
+    placeholder: [
+      r(6, 0, 72, 82, 'wood-800'),
+      r(10, 4, 64, 74, 'night-900'),
+      ...[
+        [16, 10],
+        [40, 16],
+        [62, 8],
+        [28, 26],
+        [54, 30],
+      ].map(([x, y]) => r(x, y, 2, 2, 'paper-50')),
+      r(10, 54, 14, 24, 'night-600'),
+      r(24, 46, 12, 32, 'night-600'),
+      r(36, 58, 14, 20, 'night-600'),
+      r(50, 42, 10, 36, 'night-600'),
+      r(60, 52, 14, 26, 'night-600'),
+      ...[
+        [14, 60],
+        [28, 52],
+        [28, 62],
+        [53, 48],
+        [53, 58],
+        [64, 58],
+      ].map(([x, y]) => r(x, y, 2, 2, 'amber-500')),
+      r(40, 4, 4, 74, 'wood-800'),
+      r(10, 38, 64, 3, 'wood-800'),
+      r(0, 82, 84, 5, 'stone-300'),
+    ],
+  },
+  {
+    id: 'gym-bag',
+    label: 'Gym bag',
+    route: '/about#weightlifting',
+    hint: 'weightlifting',
+    caption: 'Lean bulk in progress.',
+    x: 200,
+    y: 206,
+    width: 92,
+    height: 40,
+    layer: 3,
+    placeholder: [
+      r(8, 2, 4, 12, 'ink-700'),
+      r(40, 2, 4, 12, 'ink-700'),
+      r(8, 0, 36, 4, 'ink-700'),
+      r(0, 10, 52, 28, 'night-600'),
+      r(0, 10, 52, 3, 'night-900'),
+      r(4, 18, 44, 2, 'stone-300'),
+      r(40, 26, 8, 6, 'husky'),
+      // Dumbbells
+      r(60, 24, 6, 14, 'ink-700'),
+      r(66, 29, 14, 4, 'stone-500'),
+      r(80, 24, 6, 14, 'ink-700'),
+    ],
+  },
+  {
+    id: 'tv',
+    label: 'TV and media shelf',
+    route: '/about#media',
+    hint: 'movies, TV, and anime',
+    caption: 'What I’m watching, from superhero films to anime.',
+    x: 304,
+    y: 88,
+    width: 104,
+    height: 114,
+    layer: 2,
+    placeholder: [
+      r(8, 0, 88, 58, 'ink-900'),
+      r(12, 4, 80, 48, 'night-600'),
+      r(12, 36, 80, 16, 'leaf-600'),
+      r(12, 44, 80, 8, 'leaf-900'),
+      r(70, 10, 10, 10, 'amber-200'),
+      r(40, 58, 24, 4, 'ink-700'),
+      r(0, 62, 104, 52, 'wood-800'),
+      r(4, 70, 46, 18, 'wood-500'),
+      r(54, 70, 46, 18, 'wood-500'),
+      r(4, 92, 46, 18, 'wood-500'),
+      r(54, 92, 46, 18, 'wood-500'),
+      r(10, 80, 24, 8, 'ink-700'),
+      r(30, 83, 2, 2, 'leaf-300'),
+      ...(['husky', 'night-900', 'amber-500', 'paper-50', 'brick-500', 'leaf-600'] as Color[]).map((c, k) => r(58 + k * 5, 74, 4, 14, c)),
+      r(8, 96, 16, 14, 'stone-300'),
+      ...(['brick-300', 'night-600', 'amber-200', 'stone-500'] as Color[]).map((c, k) => r(58 + k * 6, 98, 5, 12, c)),
+    ],
+  },
+  {
+    id: 'skis',
+    label: 'Skis',
+    route: '/about#skiing',
+    hint: 'skiing',
+    caption: 'New this winter. Greens, Blues, and some Double Blacks.',
+    x: 414,
+    y: 44,
+    width: 26,
+    height: 158,
+    layer: 2,
+    placeholder: [
+      r(2, 4, 6, 154, 'brick-500'),
+      r(4, 0, 4, 6, 'brick-500'),
+      r(10, 4, 6, 154, 'night-600'),
+      r(12, 0, 4, 6, 'night-600'),
+      r(2, 90, 14, 6, 'ink-700'),
+      r(20, 18, 2, 140, 'stone-700'),
+      r(24, 22, 2, 136, 'stone-700'),
+      r(18, 146, 6, 2, 'ink-700'),
+    ],
+  },
+  {
+    id: 'basketball',
+    label: 'Basketball',
+    route: '/about#basketball',
+    hint: 'basketball',
+    caption: 'Playing since 4th grade.',
+    x: 446,
+    y: 216,
+    width: 24,
+    height: 24,
+    layer: 3,
+    placeholder: [
+      r(6, 0, 12, 24, 'amber-500'),
+      r(0, 6, 24, 12, 'amber-500'),
+      r(2, 2, 20, 20, 'amber-500'),
+      r(11, 0, 2, 24, 'ink-900'),
+      r(0, 11, 24, 2, 'ink-900'),
+      r(5, 3, 2, 18, 'ink-900'),
+      r(17, 3, 2, 18, 'ink-900'),
+    ],
+  },
+];
+
+/** Room objects in the order the About panel lists them (desk first). */
+export const roomObjects = ['desk', 'bookshelf', 'gym-bag', 'basketball', 'skis', 'tv'];

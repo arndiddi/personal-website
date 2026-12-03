@@ -5,8 +5,12 @@ import World from '../layouts/World.astro';
 import Panel from '../components/Panel.astro';
 import headshot from '../assets/headshot.jpg';
 import { meta } from '../data/site';
-import { bio, facts, principles } from '../data/about';
+import { bio, facts, principles, interestObject } from '../data/about';
+import { room, roomObjects } from '../data/world';
 import { getInterests } from '../lib/content';
+
+// The room's objects, as plain links too (phones, keyboards, Skip the tour).
+const objects = roomObjects.map((id) => room.find((e) => e.id === id)!);
 
 // Interest boxes: src/content/interests/*.md
 const interests = await Promise.all(
@@ -14,9 +18,19 @@ const interests = await Promise.all(
 );
 ---
 
-<World title="About" description={meta.about} place="brownstone">
+<World title="About" description={meta.about} place="brownstone" scene="room">
   <Panel place="The Brownstone · My room">
-    <section id="bio" aria-labelledby="bio-title">
+    <nav aria-label="Things in my room" class="room-nav">
+      {
+        objects.map((o) => (
+          <a href={o.route} class="chip no-underline" data-room-link={o.id}>
+            {o.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <section id="bio" data-object="desk" aria-labelledby="bio-title">
       <h1 id="bio-title" class="panel-title">Hi, I'm Arnav.</h1>
       <div class="about-desk mt-5">
         <Image
@@ -42,7 +56,7 @@ const interests = await Promise.all(
       </div>
     </section>
 
-    <section id="product" class="panel-section" aria-labelledby="product-title">
+    <section id="product" data-object="bookshelf" class="panel-section" aria-labelledby="product-title">
       <h2 id="product-title" class="panel-h2">How I think about product</h2>
       <ol class="principles">
         {
@@ -58,7 +72,7 @@ const interests = await Promise.all(
 
     {
       interests.map(({ entry, Content }) => (
-        <section id={entry.id} class="panel-section interest">
+        <section id={entry.id} data-object={interestObject[entry.id] ?? 'desk'} class="panel-section interest">
           <span class="label">{entry.data.label}</span>
           <h2 class="panel-h2 mt-1">{entry.data.title}</h2>
           <div class="about-bio">
@@ -71,6 +85,30 @@ const interests = await Promise.all(
 </World>
 
 <style>
+  .room-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .room-nav a:hover {
+    background: var(--color-paper-200);
+  }
+  .room-nav a[aria-current] {
+    background: var(--color-ink-900);
+    border-color: var(--color-ink-900);
+    color: var(--color-paper-50);
+  }
+  /* In the room, one object's section at a time. The TV opens both Movies and TV and Anime. */
+  :global(html[data-js][data-tour='on']) [data-object]:not([data-active]) {
+    display: none;
+  }
+  :global(html[data-js][data-tour='on']) [data-object][data-active] {
+    margin-top: 0;
+  }
+  :global(html[data-js][data-tour='on']) [data-object][data-active] + [data-object][data-active] {
+    margin-top: 32px;
+  }
   .about-desk {
     display: grid;
     grid-template-columns: 150px 1fr;
