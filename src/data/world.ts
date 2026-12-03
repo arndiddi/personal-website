@@ -78,7 +78,7 @@ export type Entry = {
   sprite?: string;
   /** Content slug for `$status` door signs. */
   project?: string;
-  /** A small pulsing white dot that says "click me", at [x, y] inside the entry. */
+  /** The pulsing white dot every clickable place gets, at [x, y] inside the entry (default: the middle). */
   hotspot?: [number, number];
 };
 
@@ -129,6 +129,7 @@ function shop(o: {
     width: 80,
     height: 52,
     layer: 3,
+    hotspot: [64, 34],
     project: o.project,
     placeholder: [
       r(0, 0, 80, 52, o.body),
@@ -229,6 +230,7 @@ export const block: Entry[] = [
     width: 112,
     height: 88,
     layer: 2,
+    hotspot: [56, 72],
     placeholder: [
       r(54, -10, 1, 10, 'stone-300'),
       r(55, -10, 8, 5, 'husky'),
@@ -256,6 +258,7 @@ export const block: Entry[] = [
     width: 96,
     height: 108,
     layer: 2,
+    hotspot: [48, 99],
     placeholder: [
       r(0, 0, 96, 108, 'night-600'),
       r(0, 0, 96, 6, 'ink-700'),
@@ -281,6 +284,7 @@ export const block: Entry[] = [
     width: 112,
     height: 82,
     layer: 2,
+    hotspot: [56, 56],
     placeholder: [
       r(8, -4, 96, 4, 'stone-500'),
       r(0, 0, 112, 8, 'stone-500'),
@@ -311,6 +315,7 @@ export const block: Entry[] = [
     width: 144,
     height: 112,
     layer: 2,
+    hotspot: [72, 95],
     placeholder: [
       r(0, 0, 144, 6, 'wood-800'),
       r(0, 6, 144, 106, 'brick-700'),
@@ -355,6 +360,7 @@ export const block: Entry[] = [
     width: 96,
     height: 56,
     layer: 3,
+    hotspot: [48, 26],
     placeholder: [
       ...awning(0, 0, 96, 8, 'leaf-600', 'paper-50'),
       r(4, 8, 88, 48, 'wood-500'),
@@ -378,6 +384,7 @@ export const block: Entry[] = [
     width: 64,
     height: 54,
     layer: 3,
+    hotspot: [32, 20],
     placeholder: [
       r(6, 36, 3, 18, 'wood-800'),
       r(55, 36, 3, 18, 'wood-800'),
@@ -402,6 +409,7 @@ export const block: Entry[] = [
     width: 112,
     height: 60,
     layer: 3,
+    hotspot: [56, 32],
     placeholder: [
       r(0, 0, 112, 6, 'stone-700'),
       r(0, 6, 112, 54, 'brick-900'),
@@ -430,6 +438,7 @@ export const block: Entry[] = [
     width: 64,
     height: 12,
     layer: 4,
+    hotspot: [71, 6],
     placeholder: [r(0, 0, 64, 12, 'leaf-900'), r(1, 1, 62, 10, 'leaf-900', { text: 'PRODUCT ROW', ink: 'paper-50' })],
   },
   shop({
@@ -479,6 +488,7 @@ export const block: Entry[] = [
     width: 80,
     height: 52,
     layer: 3,
+    hotspot: [40, 30],
     project: 'fitness-plan-builder',
     placeholder: [
       r(0, 0, 80, 52, 'brick-900'),

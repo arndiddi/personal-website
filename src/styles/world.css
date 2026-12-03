@@ -331,7 +331,8 @@
   color: var(--color-ink-700);
 }
 
-/* Hotspots: a small white dot on each object in my room, so it's clear they open something. */
+/* Hotspots: a pulsing white dot on everything you can click (places on the block, objects in
+   my room), so it's clear what opens something and what is just scenery. */
 .scene .hotspot {
   position: absolute;
   z-index: 1;
@@ -362,6 +363,19 @@
   100% {
     transform: scale(1.8);
     opacity: 0;
+  }
+}
+/* Phones: the block is drawn smaller, so the dots are too. */
+@media (max-width: 819px) {
+  .scene .hotspot {
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-width: 2px;
+    box-shadow: 0 0 0 1.5px var(--color-paper-50);
+  }
+  .scene .hotspot::after {
+    inset: -5px;
   }
 }
 /* Hovered, focused, or already open: the tag says it all, so the dot steps back. */
