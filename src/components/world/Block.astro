@@ -75,6 +75,9 @@ const win = [roomWindow.x, roomWindow.y, roomWindow.width, roomWindow.height].jo
                 <span class="art" aria-hidden="true">
                   {art}
                 </span>
+                {e.hotspot && (
+                  <span class="hotspot" aria-hidden="true" style={`left:${e.hotspot[0]}px;top:${e.hotspot[1]}px`} />
+                )}
                 <span class="tag" aria-hidden="true">
                   <span class="tag-name">{e.label}</span>
                   {e.hint && <span class="tag-hint">{e.hint}</span>}

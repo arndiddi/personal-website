@@ -78,6 +78,8 @@ export type Entry = {
   sprite?: string;
   /** Content slug for `$status` door signs. */
   project?: string;
+  /** A small pulsing white dot that says "click me", at [x, y] inside the entry. */
+  hotspot?: [number, number];
 };
 
 const r = (x: number, y: number, w: number, h: number, c: Color, extra: Partial<Shape> = {}): Shape => ({
@@ -592,6 +594,7 @@ export const room: Entry[] = [
     width: 60,
     height: 150,
     layer: 2,
+    hotspot: [30, 20],
     placeholder: [
       r(0, 0, 60, 150, 'wood-800'),
       r(4, 4, 52, 142, 'wood-500'),
@@ -615,6 +618,7 @@ export const room: Entry[] = [
     width: 128,
     height: 110,
     layer: 2,
+    hotspot: [64, 18],
     placeholder: [
       // Desk lamp
       r(14, 30, 2, 28, 'stone-700'),
@@ -652,6 +656,7 @@ export const room: Entry[] = [
     width: 84,
     height: 88,
     layer: 2,
+    hotspot: [42, 28],
     placeholder: [
       r(6, 0, 72, 82, 'wood-800'),
       r(10, 4, 64, 74, 'night-900'),
@@ -691,6 +696,7 @@ export const room: Entry[] = [
     width: 92,
     height: 40,
     layer: 3,
+    hotspot: [26, 24],
     placeholder: [
       r(8, 2, 4, 12, 'ink-700'),
       r(40, 2, 4, 12, 'ink-700'),
@@ -716,6 +722,7 @@ export const room: Entry[] = [
     width: 104,
     height: 114,
     layer: 2,
+    hotspot: [52, 24],
     placeholder: [
       r(8, 0, 88, 58, 'ink-900'),
       r(12, 4, 80, 48, 'night-600'),
@@ -746,6 +753,7 @@ export const room: Entry[] = [
     width: 26,
     height: 158,
     layer: 2,
+    hotspot: [9, 48],
     placeholder: [
       r(2, 4, 6, 154, 'brick-500'),
       r(4, 0, 4, 6, 'brick-500'),
@@ -768,6 +776,7 @@ export const room: Entry[] = [
     width: 24,
     height: 24,
     layer: 3,
+    hotspot: [12, 12],
     placeholder: [
       r(6, 0, 12, 24, 'amber-500'),
       r(0, 6, 24, 12, 'amber-500'),

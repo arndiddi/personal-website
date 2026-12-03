@@ -331,6 +331,46 @@
   color: var(--color-ink-700);
 }
 
+/* Hotspots: a small white dot on each object in my room, so it's clear they open something. */
+.scene .hotspot {
+  position: absolute;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  transform: scale(var(--inv));
+  border-radius: 50%;
+  background: var(--color-paper-50);
+  border: 3px solid var(--color-ink-900);
+  box-shadow: 0 0 0 2px var(--color-paper-50);
+  pointer-events: none;
+}
+.scene .hotspot::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--color-paper-50);
+  animation: hotspot-ping 1.8s ease-out infinite;
+}
+@keyframes hotspot-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+/* Hovered, focused, or already open: the tag says it all, so the dot steps back. */
+.scene .place:hover .hotspot,
+.scene .place:focus-visible .hotspot,
+.scene .place[aria-current] .hotspot {
+  opacity: 0;
+}
+
 /* Little bits of life */
 .scene .fx-lift {
   transition: transform 0.15s ease;
