@@ -19,3 +19,19 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Pages removed in The Block redesign: keep old links working.
+[[redirects]]
+  from = "/portfolio/ocd-treatment-app"
+  to = "/portfolio"
+  status = 301
+
+[[redirects]]
+  from = "/portfolio/ai-interview-question-generator"
+  to = "/portfolio"
+  status = 301
+
+[[redirects]]
+  from = "/rss.xml"
+  to = "/blog"
+  status = 301

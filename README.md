@@ -2,20 +2,24 @@
 
 My personal and recruiting site. Built with **Astro + Tailwind CSS**, deployed on **Netlify**, and stored on **GitHub**.
 
+The design is **The Block**: one Boston brownstone city block drawn in pixel art. Every place on the block is a section of the site (the Post Office is Contact, the Brownstone is About, the shops on Product Row are projects), and clicking a place opens its content in a panel beside it. On `/about` the camera pushes into my top floor window and the panel follows the objects in my room. A **Skip the tour** switch in the top bar shows the same pages as a plain, text first site; send recruiters `?tour=off` (for example `https://arnavdiddi.netlify.app/resume?tour=off`) to open it that way. The resume PDF is always two clicks from `/`: **Resume** in the top bar, then **Download Resume**.
+
 **Live:** https://arnavdiddi.netlify.app · every push to `main` redeploys automatically.
 
-| Route | What's there |
-| --- | --- |
-| `/` | Home: intro, status, **featured** projects / teardown / posts, "Currently" panel |
-| `/about` | Bio, how I think about product, "Beyond the résumé" boxes |
-| `/portfolio` | Project case studies + product teardowns |
-| `/portfolio/<project>` | One case study |
-| `/portfolio/teardowns/<teardown>` | One teardown |
-| `/resume` | Education, work, leadership & activities, skills, PDF download |
-| `/blog` and `/blog/<post>` | Blog list and individual posts |
-| `/contact` | Contact form with reCAPTCHA (Netlify Forms) |
-| `/sitemap-index.xml` | Sitemap for search engines |
-| `/api/posts` | Private blog API (create, edit, draft, delete) |
+| Route | Place on the block | What's there |
+| --- | --- | --- |
+| `/` | The whole block | Welcome card (dismissible) and status line |
+| `/about` | The Brownstone, then my room | Desk: bio and facts (default). `#product` bookshelf, `#weightlifting` gym bag, `#basketball`, `#skiing` skis, `#media` TV (also shows Anime) |
+| `/resume` | The Square (notice board) | Education, work, projects, leadership and activities, skills, PDF download |
+| `/resume#experience` | The Office | Scrolls the resume to Work Experience |
+| `/resume#education` | Campus Corner | Scrolls the resume to Education |
+| `/portfolio` | Product Row | All projects, the Skills Stand, product teardowns |
+| `/portfolio/<project>` | That project's shop | One case study |
+| `/portfolio#teardowns` and `/portfolio/teardowns/<teardown>` | Teardown Garage | Teardowns (an "Opening soon" sign shows while none are published) |
+| `/blog` and `/blog/<post>` | The Newsstand | Blog list and posts ("First edition coming soon" while none are published) |
+| `/contact` | Post Office | Contact form with reCAPTCHA (Netlify Forms); the mailbox flag goes up on `/contact/thanks` |
+| `/sitemap-index.xml` | | Sitemap for search engines |
+| `/api/posts` | | Private blog API (create, edit, draft, delete) |
 
 ---
 
@@ -49,16 +53,18 @@ Everything you'd want to change lives in plain text files:
 
 | I want to change… | Edit this file |
 | --- | --- |
-| Name, email, links, status line, home headline + intro, "Currently" panel | `src/data/site.ts` |
-| Resume: education, jobs, leadership, skills, certifications | `src/data/resume.ts` |
+| Name, email, links, status line, top bar links, welcome card, footer line, page descriptions | `src/data/site.ts` |
+| Resume: education, jobs, projects, leadership and activities, skills, certifications | `src/data/resume.ts` |
 | The downloadable resume PDF | Replace `public/Arnav_Diddi_Resume.pdf` (keep the name) |
-| About page bio + "How I think about product" | `src/pages/about.astro` |
-| "Beyond the résumé" boxes (anime, skiing, …) | `src/content/interests/*.md` |
+| About bio, the facts next to my photo, "How I think about product" | `src/data/about.ts` |
+| Interest boxes in my room (weightlifting, basketball, skiing, movies and TV, anime) | `src/content/interests/*.md` |
+| The pixel art: places, props, signs, name tags, dots, my room | `src/data/world.ts` (see section 7) |
 | Projects / case studies | `src/content/projects/*.md` |
 | Product teardowns | `src/content/teardowns/*.md` |
 | Blog posts | `src/content/blog/*.md` |
 | Headshot | Replace `src/assets/headshot.jpg` |
-| Colors, fonts, spacing | `src/styles/global.css` (the `@theme` block at the top) |
+| Colors, fonts, panel and button styles | `src/styles/global.css` (the `@theme` block at the top) |
+| The block, camera, panels, top bar, Skip the tour | `src/styles/world.css` |
 
 **Markdown cheat sheet:** `*italics*`, `**bold**`, `[link text](https://…)`, `## Heading`, `- bullet`. A blank line starts a new paragraph.
 
@@ -77,13 +83,13 @@ title: "Post title"
 description: "One sentence for the list page and link previews."
 pubDate: 2026-11-11
 draft: false      # true = hidden on the live site
-featured: false   # true = pinned in the home page "Writing" section
+featured: false   # kept for the Blog API; the current design doesn't use it
 tags: [product, ai]
 ```
 
 ### Add a project or teardown
 
-Copy an existing file in `src/content/projects/` (or `src/content/teardowns/_template.md`) and rename it. The file name becomes the URL. Set `featured: true` to show it in the home page **Featured** section, and `order` to control position (lower = first).
+Copy an existing file in `src/content/projects/` (or `src/content/teardowns/_template.md`) and rename it. The file name becomes the URL, and `order` controls its position on `/portfolio` (lower = first). To give a new project its own shop on Product Row, add a `shop({...})` entry in `src/data/world.ts`; otherwise its case study lights up the Product Row sign.
 
 ### Edit from the browser (no laptop setup)
 
@@ -183,7 +189,7 @@ curl -X POST "$SITE/api/posts" -H "Authorization: Bearer $KEY" -H "Content-Type:
 | `content` | yes | The post body, in Markdown |
 | `slug` | no | The URL (`/blog/<slug>`). Made from the title if left out. |
 | `draft` | no | Defaults to `false` (publishes). Send `true` to keep it hidden. |
-| `featured` | no | `true` pins it on the home page |
+| `featured` | no | Saved in the post; the current design doesn't use it |
 | `tags` | no | List of strings |
 | `pubDate` | no | `YYYY-MM-DD`. Defaults to today. |
 
@@ -252,24 +258,30 @@ curl "$SITE/api/posts/what-i-learned-shipping-my-first-ai-feature" -H "Authoriza
 ```text
 src/
   assets/headshot.jpg        Photo (auto-resized and optimized)
-  components/                Header, Footer, cards, rows…
+  components/                TopBar, Panel, PanelFooter, DraftBanner
+  components/world/Block.astro  Draws the block and my room from src/data/world.ts
   content/
     blog/                    Blog posts (.md)
     projects/                Case studies (.md)
     teardowns/               Product teardowns (.md)
-    interests/               "Beyond the résumé" boxes (.md)
+    interests/               Interest boxes for the objects in my room (.md)
   content.config.ts          Which frontmatter fields each folder uses
   data/
-    site.ts                  Name, links, status, home copy
+    site.ts                  Name, links, status, top bar, welcome card, page descriptions
     resume.ts                Resume entries
-  layouts/BaseLayout.astro   <head>, fonts, header + footer
+    about.ts                 Bio, facts, product principles, which room object opens which box
+    world.ts                 The pixel art manifest: every place, prop, and room object
+  layouts/World.astro        The one layout: <head>, top bar, the block (kept between pages), the camera, the panel
+  scripts/world.ts           Skip the tour, welcome card, active place, Escape to close
   lib/
     content.ts               Sorting + draft filtering
     api/                     Blog API: auth, validation, GitHub storage
   pages/                     One file per route (incl. pages/api/posts/)
-  styles/global.css          "Editorial" design system
+  styles/global.css          Design tokens (palette, fonts) and component classes
+  styles/world.css           The block, camera, panels, mobile bottom sheets, Skip the tour
 public/
   Arnav_Diddi_Resume.pdf     Download on /resume
+  fonts/                     Departure Mono (pixel font, self hosted, with its license)
 scripts/new-post.mjs         `npm run new-post "Title"`
 scripts/netlify-ignore.mjs   Skips Netlify builds for draft-only changes
 .claude/skills/blog/         The `/blog` command for Claude
@@ -277,3 +289,22 @@ netlify.toml                 Build settings for Netlify
 ```
 
 Every page is pre-built to static HTML (fast and free to host). Only `/api/posts` runs as a Netlify Function.
+
+---
+
+## 7. The Block: art, sprites, and the camera
+
+All of the pixel art is **placeholder** right now: flat rectangles in the final palette. Everything on the map comes from one file, `src/data/world.ts`, on a 480 by 270 grid (the block is one scene, my room on `/about` is a second one).
+
+- **Swap in real art (no code changes):** export a PNG at the entry's exact `width` and `height`, put it in `public/sprites/`, and set `sprite: '/sprites/<file>.png'` on that entry. The placeholder shapes are ignored once `sprite` is set. Pixel art scales up crisply (whole number scales on desktop).
+- **Places vs. props:** an entry with a `route` is a **place** (a real link, with an outline, a name tag on hover or keyboard focus, and a pulsing white dot). An entry without one is a **prop** (scenery, no dot, hidden from screen readers).
+- **Name tags:** `label` is the name, `hint` says what opens there (it's also the link's accessible name), `caption` is one line in my voice.
+- **Dots:** every place gets one in its middle; set `hotspot: [x, y]` to move it (usually onto the door).
+- **Signs:** a shape with `text` is a sign in the pixel font. `$status` shows the project's status; `when: 'noPosts'` or `'noTeardowns'` shows a sign only while nothing is published.
+- **My room:** `room` in `world.ts`. Each object links to `/about#<section>`, and `interestObject` in `src/data/about.ts` says which object opens which interest box. `roomWindow` is the Brownstone window the camera pushes into.
+- **The camera** (in `src/layouts/World.astro`) frames the active place to the left of the panel, eases about 400 ms between places, and fits the whole room beside the panel on `/about`. It stays still for visitors who prefer reduced motion. Escape closes a panel and returns to `/`.
+- **Phones:** below 820 pixels wide, panels become bottom sheets and the block pans sideways (with a "Swipe to look around" hint) when it would be too small to tap.
+
+### Writing rules for visible copy
+
+No hyphens, en dashes, or em dashes in anything a visitor sees: pages, `src/data/*.ts`, Markdown, name tags, signs, alt text, and page titles and descriptions. Write date ranges as "Aug 2025 to Dec 2025". Code, file names, URLs, slugs, and CSS classes are exempt. Keep the phone number off the site (it's only in the PDF), and keep anime to its object in my room.
