@@ -175,11 +175,15 @@ export const leadership: Entry[] = [
 ];
 
 export const skills = [
+  'Agile Methodology',
+  'Data Analysis',
+  'AI Fluency',
+  'Rapid Prototyping',
+  'User Research',
   'Python',
   'SQL',
   'Power BI',
   'Jira/JQL',
-  'Tableau',
   'R',
   'Java',
   'HTML/CSS',
