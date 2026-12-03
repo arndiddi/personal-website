@@ -58,6 +58,7 @@ const entries = [...block].sort((a, b) => a.layer - b.layer);
             </span>
             <span class="tag" aria-hidden="true">
               <span class="tag-name">{e.label}</span>
+              {e.hint && <span class="tag-hint">{e.hint}</span>}
               {e.caption && <span class="tag-caption">{e.caption}</span>}
             </span>
           </a>

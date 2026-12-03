@@ -1,6 +1,7 @@
 /**
  * RESUME DATA: powers the resume panel (and the languages on the About desk).
- * Keep it identical to public/Arnav_Diddi_Resume.pdf, minus the phone number.
+ * Built from public/Arnav_Diddi_Resume.pdf (minus the phone number), plus the older roles,
+ * longer activity entries, and certifications from LinkedIn that don't fit on the one page PDF.
  * Visible text uses no hyphens or dashes; write date ranges as "Aug 2025 to Dec 2025".
  */
 
@@ -65,6 +66,26 @@ export const work: Entry[] = [
       'Expanded organizational reach by building 20+ external partnerships and co hosting events, driving stronger student and volunteer engagement, higher attendance, and deeper community impact.',
     ],
   },
+  {
+    org: 'ZoomKidz',
+    role: 'Tech Officer',
+    location: 'Belle Mead, New Jersey',
+    dates: 'Apr 2020 to May 2021',
+    bullets: [
+      'Built the organization’s website from scratch and owned every change to it afterward.',
+      'Worked directly with the CEO and COO on the site’s layout and information architecture, combining web design and coding.',
+    ],
+  },
+  {
+    org: 'Infoville, Inc.',
+    role: 'Intern',
+    location: 'Belle Mead, New Jersey',
+    dates: 'Jun 2020 to Jul 2021',
+    bullets: [
+      'Collaborated with consultants on day to day work, including basic web design.',
+      'Handled office operations and outreach to other companies on Infoville’s behalf.',
+    ],
+  },
 ];
 
 export const projects: Project[] = [
@@ -111,6 +132,46 @@ export const leadership: Entry[] = [
       'Presented workshops on servant leadership and ethics, earning 90% positive feedback on content relevance and impact.',
     ],
   },
+  {
+    org: 'Delta Sigma Iota Fraternity, Inc.',
+    role: 'Service Chair',
+    location: 'New Brunswick, New Jersey',
+    dates: 'Jan 2024 to May 2024',
+    bullets: [
+      'Organized and led community service initiatives, coordinating volunteer efforts across 40+ members.',
+      'Partnered with local organizations and charities on philanthropic events, raising hundreds of dollars in donations and contributing 200+ volunteer hours through food drives and environmental clean ups.',
+    ],
+  },
+  {
+    org: 'Rutgers University Dance Marathon (RUDM)',
+    role: 'Event Logistics Captain',
+    location: 'New Brunswick, New Jersey',
+    dates: 'Oct 2023 to May 2024',
+    bullets: [
+      'Worked with the Central Planning Team to plan and run New Jersey’s largest student run philanthropic event, owning event logistics and fundraising initiatives.',
+      'Supported the Embrace Kids Foundation and the children and families it serves.',
+    ],
+  },
+  {
+    org: 'SANGAM',
+    role: 'Class Representative (Junior and Senior Rep)',
+    location: 'New Brunswick, New Jersey',
+    dates: 'Oct 2024 to May 2026',
+    bullets: [
+      'Served on the executive board as the liaison between the Class of 2026 and Rutgers’ South Indian cultural organization, advocating for member interests.',
+      'Planned and ran events tailored to the Class of 2026 and kept general members informed of initiatives and opportunities.',
+    ],
+  },
+  {
+    org: 'First Year Leadership Fellowship',
+    role: 'Student Fellow',
+    location: 'New Brunswick, New Jersey',
+    dates: 'Feb 2023 to May 2023',
+    bullets: [
+      'Completed team projects with an emphasis on clear communication, collaboration, and ethical decision making.',
+      'Explored and shared leadership styles with peers, and sharpened priority management by aligning daily work with bigger picture goals.',
+    ],
+  },
 ];
 
 export const skills = [
@@ -129,11 +190,14 @@ export const skills = [
 
 export const languages = ['Conversational proficiency in Telugu', 'Intermediate in Spanish'];
 
+/** From LinkedIn. Leave issuer or date empty when LinkedIn doesn't list one. */
 export const certifications = [
-  'SQL Essential Training',
-  'Microsoft Excel Advanced Formatting',
-  'Lean Six Sigma Yellow Belt',
-  'Tableau',
+  { name: 'Financial Basics Everyone Should Know', issuer: 'LinkedIn Learning', date: 'May 2026' },
+  { name: 'SQL Essential Training', issuer: 'LinkedIn Learning', date: 'Jul 2025' },
+  { name: 'Learning SQL Programming', issuer: 'LinkedIn Learning', date: 'Jan 2025' },
+  { name: 'Excel 2016: Advanced Formatting Techniques', issuer: 'LinkedIn Learning', date: 'Nov 2023' },
+  { name: 'Lean Six Sigma Yellow Belt', issuer: '', date: '' },
+  { name: 'Tableau', issuer: '', date: '' },
 ];
 
 export const coursework = [
@@ -143,11 +207,4 @@ export const coursework = [
   'Data Structures',
   'Intro to AI',
   'Business Data Management',
-];
-
-export const activities = [
-  'Delta Sigma Iota Service Chair',
-  'RUDM Logistics Captain',
-  'Sangam Junior/Senior Rep',
-  'Leadership Fellowship',
 ];
