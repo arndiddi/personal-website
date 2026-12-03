@@ -78,12 +78,12 @@ export const work: Entry[] = [
   },
   {
     org: 'Infoville, Inc.',
-    role: 'Intern',
+    role: 'Technology & Operations Intern',
     location: 'Belle Mead, New Jersey',
     dates: 'Jun 2020 to Jul 2021',
     bullets: [
-      'Collaborated with consultants on day to day work, including basic web design.',
-      'Handled office operations and outreach to other companies on Infoville’s behalf.',
+      'Streamlined office filing processes by digitizing records, cutting retrieval time by 20% and increasing overall team efficiency.',
+      'Coordinated with consultants to deliver website updates, enhancing functionality and boosting partner engagement by 15%.',
     ],
   },
 ];

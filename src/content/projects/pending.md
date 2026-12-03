@@ -16,7 +16,7 @@ One place to track every unresolved item, as a web app for laptop and phone brow
 
 ## Where it is now
 
-It's in the research stage, run the way I learned in my product management classes. I chose a survey over interviews to get discovery results faster.
+It's in the research stage. Before building anything, I want to understand how people keep track of open loops today, so I'm starting with a survey, which gets results faster than interviews.
 
 ## What's next
 

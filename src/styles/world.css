@@ -1,6 +1,6 @@
 /*
   The World layout: top bar, pixel block, panels, welcome card,
-  and Skip the tour (html[data-tour='off']).
+  and Traditional view (html[data-tour='off']).
 */
 
 /* ───────── Top bar ───────── */
@@ -499,6 +499,16 @@ html[data-mail='sent'] .scene .fx-flag {
 .panel-close:hover {
   background: var(--color-paper-200);
 }
+/* Back link: only in Traditional view, where there's no block to close back to. */
+.panel-back {
+  display: none;
+}
+html[data-tour='off'] .panel-back {
+  display: inline-block;
+  margin-bottom: 18px;
+  font-size: 15px;
+  font-weight: 500;
+}
 .panel-place {
   display: block;
   margin-bottom: 8px;
@@ -659,12 +669,12 @@ html[data-welcome='off'] .welcome {
   display: none;
 }
 
-/* Plain home content: only in Skip the tour mode */
+/* Plain home content: only in Traditional view mode */
 .plain-home {
   display: none;
 }
 
-/* ───────── Skip the tour: clean, text first, same routes ───────── */
+/* ───────── Traditional view: clean, text first, same routes ───────── */
 html[data-tour='off'],
 html[data-tour='off'] body {
   background: var(--color-paper-50);

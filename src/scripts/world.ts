@@ -1,8 +1,9 @@
 /**
  * Small vanilla script for the World layout. Runs once; the router keeps the
  * block on screen, and `astro:page-load` fires after every navigation.
- *  - Skip the tour switch (remembered in localStorage)
- *  - Welcome card dismissal (remembered)
+ *  - Traditional view switch (remembered in localStorage)
+ *  - Welcome card: shown on a fresh visit to /, hidden once you move around or dismiss it
+ *  - Back link in Traditional view
  *  - Marks the place for the current route and eases the camera to it
  *  - Escape closes the panel and returns to the block
  */
@@ -41,10 +42,10 @@ function setTour(off: boolean) {
   w.__camera?.(false);
 }
 
+/** Hide the welcome card for the rest of this visit (it comes back on the next fresh visit). */
 function dismissWelcome() {
   w.__welcome = 'off';
   root.dataset.welcome = 'off';
-  save('block:welcome', 'off');
 }
 
 /** The place for the current route, refined by the URL hash (the map lives in the layout). */
@@ -71,6 +72,13 @@ document.addEventListener('click', (event) => {
     setTour(true);
   } else if (target.closest('[data-welcome-dismiss]')) {
     dismissWelcome();
+  } else if (target.closest('[data-panel-back]')) {
+    // Back to the page you came from on this site; a direct visit falls back to the link (/).
+    const index = (history.state as { index?: number } | null)?.index ?? 0;
+    if (index > 0) {
+      event.preventDefault();
+      history.back();
+    }
   }
 });
 

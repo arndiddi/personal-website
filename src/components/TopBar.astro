@@ -2,6 +2,7 @@
 import { nav, site } from '../data/site';
 import { cleanPath } from '../lib/path';
 const path = cleanPath(Astro.url);
+const current = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="topbar">
@@ -17,7 +18,7 @@ const path = cleanPath(Astro.url);
               </li>
             )}
             <li>
-              <a href={item.href} aria-current={item.href === path ? 'page' : undefined}>
+              <a href={item.href} aria-current={current(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>
@@ -28,6 +29,6 @@ const path = cleanPath(Astro.url);
   </nav>
   <button type="button" class="tour-toggle" role="switch" aria-checked="false" data-tour-toggle>
     <span class="tour-track" aria-hidden="true"><span class="tour-thumb"></span></span>
-    Skip the tour
+    Traditional view
   </button>
 </header>

@@ -2,7 +2,7 @@
 
 My personal and recruiting site. Built with **Astro + Tailwind CSS**, deployed on **Netlify**, and stored on **GitHub**.
 
-The design is **The Block**: one Boston brownstone city block drawn in pixel art. Every place on the block is a section of the site (the Post Office is Contact, the Brownstone is About, the shops on Product Row are projects), and clicking a place opens its content in a panel beside it. On `/about` the camera pushes into my top floor window and the panel follows the objects in my room. A **Skip the tour** switch in the top bar shows the same pages as a plain, text first site; send recruiters `?tour=off` (for example `https://arnavdiddi.netlify.app/resume?tour=off`) to open it that way. The resume PDF is always two clicks from `/`: **Resume** in the top bar, then **Download Resume**.
+The design is **The Block**: one Boston brownstone city block drawn in pixel art. Every place on the block is a section of the site (the Post Office is Contact, the Brownstone is About, the shops on Product Row are projects), and clicking a place opens its content in a panel beside it. On `/about` the camera pushes into my top floor window and the panel follows the objects in my room. A **Traditional view** switch in the top bar shows the same pages as a plain, text first site; send recruiters `?tour=off` (for example `https://arnavdiddi.netlify.app/resume?tour=off`) to open it that way. The resume PDF is always two clicks from `/`: **Resume** in the top bar, then **Download Resume**.
 
 **Live:** https://arnavdiddi.netlify.app · every push to `main` redeploys automatically.
 
@@ -64,7 +64,7 @@ Everything you'd want to change lives in plain text files:
 | Blog posts | `src/content/blog/*.md` |
 | Headshot | Replace `src/assets/headshot.jpg` |
 | Colors, fonts, panel and button styles | `src/styles/global.css` (the `@theme` block at the top) |
-| The block, camera, panels, top bar, Skip the tour | `src/styles/world.css` |
+| The block, camera, panels, top bar, Traditional view | `src/styles/world.css` |
 
 **Markdown cheat sheet:** `*italics*`, `**bold**`, `[link text](https://…)`, `## Heading`, `- bullet`. A blank line starts a new paragraph.
 
@@ -272,13 +272,13 @@ src/
     about.ts                 Bio, facts, product principles, which room object opens which box
     world.ts                 The pixel art manifest: every place, prop, and room object
   layouts/World.astro        The one layout: <head>, top bar, the block (kept between pages), the camera, the panel
-  scripts/world.ts           Skip the tour, welcome card, active place, Escape to close
+  scripts/world.ts           Traditional view, welcome card, active place, Escape to close
   lib/
     content.ts               Sorting + draft filtering
     api/                     Blog API: auth, validation, GitHub storage
   pages/                     One file per route (incl. pages/api/posts/)
   styles/global.css          Design tokens (palette, fonts) and component classes
-  styles/world.css           The block, camera, panels, mobile bottom sheets, Skip the tour
+  styles/world.css           The block, camera, panels, mobile bottom sheets, Traditional view
 public/
   Arnav_Diddi_Resume.pdf     Download on /resume
   fonts/                     Departure Mono (pixel font, self hosted, with its license)

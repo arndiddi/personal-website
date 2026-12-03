@@ -66,7 +66,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
 
     <ClientRouter />
     <script is:inline>
-      // Skip the tour + welcome card state, applied before first paint and
+      // Traditional view + welcome card state, applied before first paint and
       // carried onto every page the router swaps in.
       (function () {
         var get = function (k) {
@@ -81,12 +81,16 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
           var root = doc.documentElement;
           root.dataset.js = '1';
           root.dataset.tour = window.__tour || get('block:tour') || 'on';
-          if (window.__welcome === 'off' || get('block:welcome') === 'off') root.dataset.welcome = 'off';
+          // The welcome card shows on a fresh visit to /, not when coming back to / from another page.
+          if (window.__welcome === 'off') root.dataset.welcome = 'off';
         };
         window.__applyBlockState(document);
         if (!window.__blockInit) {
           window.__blockInit = true;
-          document.addEventListener('astro:before-swap', function (e) { window.__applyBlockState(e.newDocument); });
+          document.addEventListener('astro:before-swap', function (e) {
+            window.__welcome = 'off';
+            window.__applyBlockState(e.newDocument);
+          });
         }
       })();
     </script>
@@ -139,7 +143,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
             if (wantScene() === 'room') return roomPlace();
             return hashPlaces[location.hash] || root.dataset.place || '';
           };
-          // The About panel shows the section for the active room object (Skip the tour shows them all).
+          // The About panel shows the section for the active room object (Traditional view shows them all).
           window.__roomSections = function () {
             var active = roomPlace();
             document.querySelectorAll('[data-object]').forEach(function (el) {

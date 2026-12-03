@@ -1,7 +1,7 @@
 ---
 /**
  * A panel: the server rendered content for one route, shown beside the
- * block (or as a bottom sheet on phones, or full width in Skip the tour).
+ * block (or as a bottom sheet on phones, or full width in Traditional view).
  */
 import PanelFooter from './PanelFooter.astro';
 
@@ -17,6 +17,7 @@ const { place, wide = false } = Astro.props;
 <article class:list={['panel', wide && 'panel--wide']} transition:name="panel" transition:animate="fade">
   <div class="panel-scroll" data-panel-scroll>
     <a href="/" class="panel-close" aria-label="Close and return to the block" data-panel-close>×</a>
+    <a href="/" class="panel-back link" data-panel-back>← Back</a>
     {place && <span class="label panel-place">{place}</span>}
     <slot />
     <PanelFooter />

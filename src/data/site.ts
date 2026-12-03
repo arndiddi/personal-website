@@ -25,8 +25,9 @@ export const site = {
 /** Top bar links, in order. */
 export const nav = [
   { label: 'Resume', href: '/resume' },
-  { label: 'Experience', href: '/resume#experience' },
+  { label: 'About me', href: '/about' },
   { label: 'Projects', href: '/portfolio' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -36,7 +37,7 @@ export const welcome = {
   body: "I'm a Technical Product Management M.S. student at Northeastern who loves learning how products work and why people use them. That curiosity drives me to build my own, and I focus on making applications that genuinely help people.",
 };
 
-/** One line footer at the bottom of panels and in Skip the tour mode. */
+/** One line footer at the bottom of panels and in Traditional view mode. */
 export const footerLine =
   "Aspiring product manager recruiting for Summer 2027 PM internships. Always happy to talk product, AI, or whatever you're building.";
 

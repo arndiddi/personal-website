@@ -4,7 +4,7 @@ import PanelFooter from '../components/PanelFooter.astro';
 import { site, welcome } from '../data/site';
 import { block } from '../data/world';
 
-// Shown only in Skip the tour mode: the block's places as plain links.
+// Shown only in Traditional view mode: the block's places as plain links.
 const around = [
   { href: '/resume', label: 'Resume', note: 'Education, work experience, projects, and skills' },
   { href: '/portfolio', label: 'Projects', note: 'Case studies for everything on Product Row' },
@@ -27,7 +27,7 @@ const legend = block
     <p>{welcome.body}</p>
     <div class="mt-4 flex flex-wrap gap-2">
       <button type="button" class="btn btn-primary" data-welcome-dismiss>Explore the block</button>
-      <button type="button" class="btn" data-tour-skip>Skip the tour</button>
+      <button type="button" class="btn" data-tour-skip>Traditional view</button>
     </div>
     <p class="label status !mt-4">{site.status}</p>
   </section>

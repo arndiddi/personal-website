@@ -30,10 +30,10 @@ Anyone curious about their follower relationships who *doesn't* want to give a t
 3. **Lower the activation cost.** Getting an Instagram export takes several steps, so the README and app walk through them precisely, and a **Try sample data** button lets people see the value before doing any work.
 4. **Let users take the data with them.** Each list can be sorted (oldest, newest, A to Z) and downloaded as a CSV.
 
-## What I'd watch
+## What I'd measure next
 
-- **Drop off between landing and first upload.** The export process is the biggest friction point, and sample data is my bet to reduce it.
-- **Trust signals.** Whether "runs in your browser" and the open source link are enough to reassure people.
+- **How many people give up before adding their file.** Getting an Instagram data export takes several steps, so that's where I expect people to leave. The Try sample data button is there to show what the app does first, so more people think the export is worth it.
+- **Whether people trust it enough to try it.** The app never sees your password and your file never leaves your browser, and the code is public so anyone can check. I'd want to know if that's enough to make people feel safe.
 
 ## What I learned
 

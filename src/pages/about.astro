@@ -9,7 +9,7 @@ import { bio, facts, principles, interestObject } from '../data/about';
 import { room, roomObjects } from '../data/world';
 import { getInterests } from '../lib/content';
 
-// The room's objects, as plain links too (phones, keyboards, Skip the tour).
+// The room's objects, as plain links too (phones, keyboards, Traditional view).
 const objects = roomObjects.map((id) => room.find((e) => e.id === id)!);
 
 // Interest boxes: src/content/interests/*.md

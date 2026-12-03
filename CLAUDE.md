@@ -20,12 +20,12 @@ persisted pixel world, the camera script, the panel slot). `/about` switches the
   Entries with a `route` are places (link, name tag, pulsing `hotspot` dot); entries without are props.
 - **Styles:** palette and fonts in `src/styles/global.css` (`@theme static`: ink, night, brick, stone, leaf, paper,
   wood, amber, husky; Geist for text, Departure Mono for labels and pixel signs). World, camera, panels, mobile
-  sheets and Skip the tour in `src/styles/world.css`. Reuse `.card`, `.btn`/`.btn-primary`, `.chip`, `.label`,
+  sheets and Traditional view in `src/styles/world.css`. Reuse `.card`, `.btn`/`.btn-primary`, `.chip`, `.label`,
   `.link`, `.facts`, `.door-sign`, `.panel-*`, `.prose-panel` instead of one-off styles. Panels are flat paper
   cards: 1px ink border, 12px radius, no shadows, gradients, neon, or CRT effects.
-- **Behavior:** `src/scripts/world.ts` (Skip the tour, welcome card, active place, Escape to close) plus the inline
+- **Behavior:** `src/scripts/world.ts` (Traditional view, welcome card, active place, Escape to close) plus the inline
   camera script in `World.astro`. Panel sections owned by another place map through `hashPlaces` there.
-- **Skip the tour** (`html[data-tour='off']`, `?tour=off`, localStorage `block:tour`) must keep showing every
+- **Traditional view** (`html[data-tour='off']`, `?tour=off`, localStorage `block:tour`) must keep showing every
   panel as a plain, full width, text first page on the same URLs.
 - The resume PDF must stay two clicks from `/` (top bar **Resume**, then **Download Resume**).
 

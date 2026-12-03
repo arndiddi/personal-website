@@ -153,9 +153,9 @@ const blocks: { id: string; title: string; entries: Entry[] }[] = [
             <ul class="cert-list">
               {certifications.map((c) => (
                 <li>
-                  {c.name}
+                  <span class="cert-name">{c.name}</span>
                   {(c.issuer || c.date) && (
-                    <span class="text-ink-700"> · {[c.issuer, c.date].filter(Boolean).join(', ')}</span>
+                    <span class="label cert-meta">{[c.issuer, c.date].filter(Boolean).join(' · ')}</span>
                   )}
                 </li>
               ))}
@@ -195,12 +195,40 @@ const blocks: { id: string; title: string; entries: Entry[] }[] = [
     gap: 6px;
     font-size: 15px;
   }
+  /* One certification per row: name, then issuer and date in small caps, with a rule between rows. */
   .cert-list {
     margin: 0;
     padding: 0;
     list-style: none;
-    display: grid;
-    gap: 4px;
+  }
+  .cert-list li {
+    position: relative;
+    padding: 8px 0 8px 16px;
+    border-top: 1px solid var(--color-stone-300);
+  }
+  .cert-list li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .cert-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 15px;
+    width: 6px;
+    height: 6px;
+    background: var(--color-brick-500);
+  }
+  .cert-list li:first-child::before {
+    top: 7px;
+  }
+  .cert-name {
+    display: block;
+    font-weight: 550;
+  }
+  .cert-meta {
+    display: block;
+    margin-top: 2px;
   }
   .resume-bullets li::marker {
     color: var(--color-brick-500);
