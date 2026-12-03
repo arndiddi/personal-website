@@ -3,12 +3,17 @@
  * block on screen, and `astro:page-load` fires after every navigation.
  *  - Skip the tour switch (remembered in localStorage)
  *  - Welcome card dismissal (remembered)
- *  - Marks the place for the current route
+ *  - Marks the place for the current route and eases the camera to it
+ *  - Escape closes the panel and returns to the block
  */
+import { navigate } from 'astro:transitions/client';
+
 type BlockWindow = Window & {
   __tour?: string;
   __welcome?: string;
   __fitWorld?: () => void;
+  __camera?: (animate: boolean) => void;
+  __placeFor?: () => string;
 };
 const w = window as BlockWindow;
 const root = document.documentElement;
@@ -31,7 +36,10 @@ function setTour(off: boolean) {
   root.dataset.tour = w.__tour;
   save('block:tour', w.__tour);
   syncToggle();
-  if (!off) w.__fitWorld?.();
+  if (!off) {
+    w.__fitWorld?.();
+    w.__camera?.(false);
+  }
 }
 
 function dismissWelcome() {
@@ -40,17 +48,9 @@ function dismissWelcome() {
   save('block:welcome', 'off');
 }
 
-/** Sections of a panel that belong to another place (/resume#experience is The Office). */
-const hashPlaces: Record<string, string> = {
-  '#experience': 'office',
-  '#education': 'campus',
-  '#skills': 'skills',
-  '#teardowns': 'garage',
-};
-
-/** The place for the current route, refined by the URL hash. */
+/** The place for the current route, refined by the URL hash (the map lives in the layout). */
 function currentPlace() {
-  return hashPlaces[location.hash] ?? root.dataset.place;
+  return w.__placeFor?.() ?? root.dataset.place;
 }
 
 /** Light up the place this route belongs to. */
@@ -75,9 +75,50 @@ document.addEventListener('click', (event) => {
   }
 });
 
-window.addEventListener('hashchange', markActivePlace);
+// Same page, new section (The Office on /resume is /resume#experience): move the camera.
+// The router changes the hash with pushState, so no hashchange fires; check after clicks too.
+let lastHash = location.hash;
+function syncHash() {
+  if (location.hash === lastHash) return;
+  lastHash = location.hash;
+  markActivePlace();
+  w.__camera?.(true);
+}
+window.addEventListener('hashchange', syncHash);
+window.addEventListener('popstate', () => setTimeout(syncHash, 0));
+document.addEventListener('click', (event) => {
+  if ((event.target as Element | null)?.closest('a[href*="#"]')) setTimeout(syncHash, 0);
+});
+
+// Escape closes the panel. Not while typing in a form field, so a draft message isn't lost.
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || event.defaultPrevented) return;
+  if (!document.querySelector('.panel')) return;
+  const target = event.target as Element | null;
+  if (target?.closest('input, textarea, select, [contenteditable]')) return;
+  event.preventDefault();
+  navigate('/');
+});
+
+// Coming back to the block from a panel: put keyboard focus on the place you left.
+let returnTo = '';
+document.addEventListener('astro:before-preparation', (event) => {
+  const to = (event as Event & { to: URL }).to;
+  returnTo = to.pathname === '/' && document.querySelector('.panel') ? currentPlace() ?? '' : '';
+});
+
+// After each navigation the panel is new and the block is the same: mark the place, ease over.
+document.addEventListener('astro:after-swap', () => {
+  lastHash = location.hash;
+  markActivePlace();
+  w.__camera?.(true);
+});
 
 document.addEventListener('astro:page-load', () => {
   syncToggle();
   markActivePlace();
+  if (returnTo) {
+    document.querySelector<HTMLElement>(`.scene .place[data-place="${returnTo}"]`)?.focus({ preventScroll: true });
+    returnTo = '';
+  }
 });

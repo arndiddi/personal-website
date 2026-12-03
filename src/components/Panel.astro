@@ -14,7 +14,7 @@ interface Props {
 const { place, wide = false } = Astro.props;
 ---
 
-<article class:list={['panel', wide && 'panel--wide']}>
+<article class:list={['panel', wide && 'panel--wide']} transition:name="panel" transition:animate="fade">
   <div class="panel-scroll" data-panel-scroll>
     <a href="/" class="panel-close" aria-label="Close and return to the block" data-panel-close>×</a>
     {place && <span class="label panel-place">{place}</span>}

@@ -83,14 +83,33 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
   <body>
     <a href="#content" class="skip-link">Skip to content</a>
     <TopBar />
-    <nav id="world" class="world" aria-label="The block" transition:persist="world">
+    <nav
+      id="world"
+      class="world"
+      aria-label="The block"
+      transition:persist="world"
+      transition:name="world"
+      transition:animate="none"
+    >
       <div class="pan-hint" aria-hidden="true"><span>Swipe to look around ↔</span></div>
       <Block />
       <script is:inline>
         // Scale the 480 by 270 block by the largest whole number that fits.
         // Phones scale to the screen width, and pan sideways if that gets too small to tap.
+        // The camera then eases the block toward the active place so the panel never hides it.
         (function () {
           var world = document.getElementById('world');
+          var stage = world.querySelector('.stage');
+          var root = document.documentElement;
+          var ZOOM = 1.2;
+          // Panel sections that belong to another place (/resume#experience is The Office).
+          var hashPlaces = { '#experience': 'office', '#education': 'campus', '#skills': 'skills', '#teardowns': 'garage' };
+          window.__placeFor = function () {
+            return hashPlaces[location.hash] || root.dataset.place || '';
+          };
+          function scale() {
+            return parseFloat(world.style.getPropertyValue('--s')) || 1;
+          }
           function fit() {
             var vw = document.documentElement.clientWidth;
             var bar = document.querySelector('.topbar');
@@ -103,23 +122,75 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
             }
             world.style.setProperty('--s', String(s));
             world.dataset.pan = pan ? '1' : '0';
-            if (pan && !world.dataset.centered) {
-              world.dataset.centered = '1';
-              world.scrollLeft = (480 - vw) / 2;
+          }
+          // Keep [lo, hi] of the stage covering the visible span [a, b], or centered in it when smaller.
+          function clamp(pos, size, a, b) {
+            if (size <= b - a) return a + (b - a - size) / 2;
+            return Math.min(a, Math.max(b - size, pos));
+          }
+          function camera(animate) {
+            if (root.dataset.tour === 'off') return;
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var s = scale();
+            var place = world.querySelector('.place[data-place="' + window.__placeFor() + '"]');
+            var cx = place ? place.offsetLeft + place.offsetWidth / 2 : 240;
+            var cy = place ? place.offsetTop + place.offsetHeight / 2 : 135;
+            var panel = document.querySelector('.panel');
+            world.dataset.camAnim = animate && !reduce ? '1' : '0';
+
+            // Phones: the sheet sits under the block, so just pan to the place.
+            if (document.documentElement.clientWidth < 820) {
+              stage.style.transform = '';
+              if (world.dataset.pan === '1') {
+                var left = Math.max(0, Math.min(480 - world.clientWidth, cx - world.clientWidth / 2));
+                world.scrollTo({ left: place ? left : (480 - world.clientWidth) / 2, behavior: animate && !reduce ? 'smooth' : 'auto' });
+              }
+              return;
             }
+
+            // Desktop with no panel (/): the whole block, centered.
+            if (!panel) {
+              stage.style.transform = '';
+              return;
+            }
+            var z = ZOOM;
+            var w = 480 * s * z;
+            var h = 270 * s * z;
+            var right = panel.getBoundingClientRect().left - 16;
+            var bottom = world.clientHeight;
+            var x = clamp(right / 2 - cx * s * z, w, 0, right);
+            var y = clamp(bottom / 2 - cy * s * z, h, 0, bottom);
+            var tx = Math.round(x - stage.offsetLeft);
+            var ty = Math.round(y - stage.offsetTop);
+            stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
           }
           fit();
-          window.addEventListener('resize', fit);
+          // Phones fire resize when the address bar hides; only reframe when the width changes.
+          var lastW = document.documentElement.clientWidth;
+          window.addEventListener('resize', function () {
+            var vw = document.documentElement.clientWidth;
+            fit();
+            if (vw >= 820 || vw !== lastW) camera(false);
+            lastW = vw;
+          });
           setTimeout(function () {
             world.addEventListener('scroll', function () { world.dataset.panned = '1'; }, { passive: true, once: true });
-          }, 400);
+          }, 600);
           window.__fitWorld = fit;
+          window.__camera = camera;
         })();
       </script>
     </nav>
     <main id="content" class="content" tabindex="-1">
       <slot />
     </main>
+    <script is:inline>
+      // First paint only: frame the active place before anything shows (later moves ease in world.ts).
+      if (!window.__camInit && window.__camera) {
+        window.__camInit = true;
+        window.__camera(false);
+      }
+    </script>
     <script>
       import '../scripts/world';
     </script>

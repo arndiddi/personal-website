@@ -50,6 +50,7 @@ const entries = [...block].sort((a, b) => a.layer - b.layer);
             href={e.route}
             data-place={e.id}
             data-tag={e.y < 28 ? 'below' : 'above'}
+            data-edge={e.x < 40 ? 'left' : e.x + e.width > 440 ? 'right' : undefined}
             aria-label={`${e.label}, ${e.hint}`}
             style={style}
           >
