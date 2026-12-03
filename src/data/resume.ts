@@ -201,7 +201,6 @@ export const certifications = [
   { name: 'Learning SQL Programming', issuer: 'LinkedIn Learning', date: 'Jan 2025' },
   { name: 'Excel 2016: Advanced Formatting Techniques', issuer: 'LinkedIn Learning', date: 'Nov 2023' },
   { name: 'Lean Six Sigma Yellow Belt', issuer: '', date: '' },
-  { name: 'Tableau', issuer: '', date: '' },
 ];
 
 export const coursework = [
